@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://x0xaowe8vmo6"]
+
+[ext_resource type="Script" uid="uid://c10wrlo5qwfaj" path="res://scripts/roguelike/enemies/enemy_controller.gd" id="1_jjjpo"]
+[ext_resource type="Texture2D" uid="uid://clxe3xwperbts" path="res://assets-roguelike/placeholders-provisionales/textura-enemigo.png" id="2_6cfrf"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ne1xs"]
+radius = 30.0
+
+[node name="EnemyBasic" type="CharacterBody2D" unique_id=72708347 groups=["enemies"]]
+collision_layer = 2
+collision_mask = 18
+motion_mode = 1
+script = ExtResource("1_jjjpo")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=40998980]
+scale = Vector2(0.15, 0.15)
+texture = ExtResource("2_6cfrf")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1041991195]
+position = Vector2(0, 16)
+shape = SubResource("CircleShape2D_ne1xs")

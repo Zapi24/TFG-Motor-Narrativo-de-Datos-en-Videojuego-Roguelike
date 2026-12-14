@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://bs0c5p1xc8mu8"]
+
+[ext_resource type="Script" uid="uid://dsmduatj7ga5" path="res://scripts/roguelike/player/player_controller.gd" id="1_7a4u2"]
+[ext_resource type="Texture2D" uid="uid://ew1u7eypl868" path="res://assets-roguelike/placeholders-provisionales/sprite-personaje.png" id="2_o60ur"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7a4u2"]
+radius = 30.0
+
+[node name="Player" type="CharacterBody2D" unique_id=1842788962 groups=["player"]]
+collision_mask = 16
+motion_mode = 1
+script = ExtResource("1_7a4u2")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1396198700]
+scale = Vector2(0.4, 0.393)
+texture = ExtResource("2_o60ur")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1534787164]
+position = Vector2(0, 16)
+shape = SubResource("CircleShape2D_7a4u2")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1184148568]
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0

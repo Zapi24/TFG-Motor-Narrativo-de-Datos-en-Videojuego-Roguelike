@@ -1,0 +1,130 @@
+[gd_scene format=3 uid="uid://6xn2kf2kkt6v"]
+
+[ext_resource type="PackedScene" uid="uid://bs0c5p1xc8mu8" path="res://scenes/roguelike/entities/player/player.tscn" id="1_h67nw"]
+[ext_resource type="Texture2D" uid="uid://yaq1tegdo584" path="res://assets-roguelike/placeholders-provisionales/textura-muro.jpg" id="1_hi7ua"]
+[ext_resource type="Script" uid="uid://daxairer7kg5g" path="res://scripts/roguelike/systems/enemy_spawner.gd" id="3_ylfoc"]
+[ext_resource type="PackedScene" uid="uid://x0xaowe8vmo6" path="res://scenes/roguelike/entities/enemies/enemy_basic.tscn" id="4_ysso2"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a0x7h"]
+size = Vector2(128, 128)
+
+[node name="Level1" type="Node2D" unique_id=1770878440]
+
+[node name="World" type="Node2D" parent="." unique_id=907414638]
+
+[node name="Ground" type="ColorRect" parent="World" unique_id=209036349]
+offset_left = -2000.0
+offset_top = -2000.0
+offset_right = 2000.0
+offset_bottom = 2000.0
+color = Color(0.11764706, 0.11764706, 0.14117648, 1)
+
+[node name="Obstacles" type="Node2D" parent="World" unique_id=383824951]
+
+[node name="TestWall" type="StaticBody2D" parent="World/Obstacles" unique_id=1284895802]
+position = Vector2(250, 0)
+collision_layer = 16
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="World/Obstacles/TestWall" unique_id=915452824]
+texture_repeat = 2
+position = Vector2(-1.5497208e-06, -1.7881393e-06)
+scale = Vector2(0.17391308, 0.17391305)
+texture = ExtResource("1_hi7ua")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Obstacles/TestWall" unique_id=578171116]
+shape = SubResource("RectangleShape2D_a0x7h")
+
+[node name="Baldosas" type="Node2D" parent="World" unique_id=2000676338]
+
+[node name="ColorRect" type="ColorRect" parent="World/Baldosas" unique_id=51617791]
+offset_left = -250.0
+offset_top = -180.0
+offset_right = -150.0
+offset_bottom = -100.0
+color = Color(0.16862746, 0.16862746, 0.21176471, 1)
+
+[node name="ColorRect10" type="ColorRect" parent="World/Baldosas" unique_id=792907937]
+offset_left = 594.0
+offset_top = -189.0
+offset_right = 694.0
+offset_bottom = -109.0
+color = Color(0.16862746, 0.16862746, 0.21176471, 1)
+
+[node name="ColorRect9" type="ColorRect" parent="World/Baldosas" unique_id=237098324]
+offset_left = 705.0
+offset_top = 383.0
+offset_right = 805.0
+offset_bottom = 463.0
+color = Color(0.16862746, 0.16862746, 0.21176471, 1)
+
+[node name="ColorRect2" type="ColorRect" parent="World/Baldosas" unique_id=1935970679]
+offset_left = 370.0
+offset_top = 196.0
+offset_right = 470.0
+offset_bottom = 276.0
+color = Color(0.16862746, 0.16862746, 0.21176471, 1)
+
+[node name="ColorRect3" type="ColorRect" parent="World/Baldosas" unique_id=43366744]
+offset_left = -4.0
+offset_top = 329.0
+offset_right = 96.0
+offset_bottom = 409.0
+color = Color(0.16862746, 0.16862746, 0.21176471, 1)
+
+[node name="ColorRect4" type="ColorRect" parent="World/Baldosas" unique_id=78177025]
+offset_left = -287.0
+offset_top = 184.0
+offset_right = -187.0
+offset_bottom = 264.0
+color = Color(0.16862746, 0.16862746, 0.21176471, 1)
+
+[node name="ColorRect5" type="ColorRect" parent="World/Baldosas" unique_id=1117994497]
+offset_left = -751.0
+offset_top = 188.0
+offset_right = -651.0
+offset_bottom = 268.0
+color = Color(0.16862746, 0.16862746, 0.21176471, 1)
+
+[node name="ColorRect6" type="ColorRect" parent="World/Baldosas" unique_id=1186202838]
+offset_left = -755.0
+offset_top = -217.0
+offset_right = -655.0
+offset_bottom = -137.0
+color = Color(0.16862746, 0.16862746, 0.21176471, 1)
+
+[node name="ColorRect7" type="ColorRect" parent="World/Baldosas" unique_id=1174140897]
+offset_left = -478.0
+offset_top = -389.0
+offset_right = -378.0
+offset_bottom = -309.0
+color = Color(0.16862746, 0.16862746, 0.21176471, 1)
+
+[node name="ColorRect8" type="ColorRect" parent="World/Baldosas" unique_id=1454489352]
+offset_left = 211.0
+offset_top = -416.0
+offset_right = 311.0
+offset_bottom = -336.0
+color = Color(0.16862746, 0.16862746, 0.21176471, 1)
+
+[node name="Entities" type="Node2D" parent="." unique_id=2092076446]
+y_sort_enabled = true
+
+[node name="Player" parent="Entities" unique_id=1842788962 instance=ExtResource("1_h67nw")]
+
+[node name="Enemies" type="Node2D" parent="Entities" unique_id=617118941]
+y_sort_enabled = true
+
+[node name="Projectiles" type="Node2D" parent="Entities" unique_id=1253718642]
+
+[node name="Drops" type="Node2D" parent="Entities" unique_id=1381504081]
+
+[node name="Systems" type="Node" parent="." unique_id=1743611503]
+
+[node name="EnemySpawner" type="Node" parent="Systems" unique_id=2131365165 node_paths=PackedStringArray("contenedor_enemigos")]
+script = ExtResource("3_ylfoc")
+escena_enemigo = ExtResource("4_ysso2")
+contenedor_enemigos = NodePath("../../Entities/Enemies")
+
+[node name="SpawnTimer" type="Timer" parent="Systems/EnemySpawner" unique_id=1171456971]
+autostart = true

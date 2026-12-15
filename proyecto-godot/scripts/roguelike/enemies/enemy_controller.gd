@@ -5,7 +5,7 @@ signal ha_muerto(posicion_muerte: Vector2, experiencia_otorgada: int)
 
 @export var velocidad: float = 80.0
 @export var vida_maxima: float = 10.0
-@export var danio_contacto: float = 5.0
+@export var danio_contacto: float = 5.0 # Es el daño que tendrá el enemigo base
 @export var experiencia_al_morir: int = 1
 
 @onready var sprite: Sprite2D = $Sprite2D
@@ -33,7 +33,7 @@ func _physics_process(_delta: float) -> void:
 		sprite.flip_h = direccion.x < 0.0
 		
 func recibir_danio(cantidad: float) -> void:
-	vida_actual -= cantidad
+	vida_actual = vida_actual - cantidad
 	if vida_actual <= 0.0:
 		morir()
 

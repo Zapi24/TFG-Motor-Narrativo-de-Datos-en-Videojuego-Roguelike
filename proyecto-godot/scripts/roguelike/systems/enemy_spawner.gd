@@ -29,13 +29,13 @@ func _on_spawn_timer_timeout() -> void:
 		if jugador == null:
 			return
 
-	var posicion_spawn: Vector2 = _calcular_posicion_fuera_de_camara()
+	var posicion_spawn: Vector2 = _calcular_posicion_spawn()
 	var nuevo_enemigo: Node2D = escena_enemigo.instantiate() as Node2D
 	
 	nuevo_enemigo.global_position = posicion_spawn
 	contenedor_enemigos.add_child(nuevo_enemigo) # Añadimos el enemigos al contenedor
 
-func _calcular_posicion_fuera_de_camara() -> Vector2:
+func _calcular_posicion_spawn() -> Vector2:
 	var tamano_ventana: Vector2 = get_viewport().get_visible_rect().size
 	var camara: Camera2D = get_viewport().get_camera_2d()
 

@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://bnfkbspw4iw8l"]
+
+[ext_resource type="Script" uid="uid://lgufd1ujhegx" path="res://scripts/roguelike/combat/projectile1_mensaje.gd" id="1_i3qm2"]
+[ext_resource type="FontFile" uid="uid://duk8q0ukomram" path="res://assets/ui/fuente-textos.ttf" id="2_fmntn"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ne1xs"]
+size = Vector2(38, 14)
+
+[node name="Projectile1Mensaje" type="Area2D" unique_id=484343405]
+collision_layer = 4
+collision_mask = 18
+script = ExtResource("1_i3qm2")
+
+[node name="LabelTexto" type="Label" parent="." unique_id=1921074398]
+offset_left = -60.0
+offset_top = -16.0
+offset_right = 60.0
+offset_bottom = 16.0
+pivot_offset = Vector2(60, 16)
+size_flags_horizontal = 6
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.9607843, 0.9647059, 0.98039216, 1)
+theme_override_colors/font_outline_color = Color(0.11764706, 0.15294118, 0.18039216, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_fmntn")
+theme_override_font_sizes/font_size = 18
+text = "..."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1338817609]
+shape = SubResource("RectangleShape2D_ne1xs")
+
+[node name="LifeTimer" type="Timer" parent="." unique_id=11225999]
+wait_time = 3.0
+one_shot = true
+autostart = true

@@ -1,4 +1,5 @@
 # Controla todo lo que tiene que ver con proyectiles, trayectoria tiempo de vida e impacto
+class_name BaseProjectile
 extends Area2D
 
 @onready var life_timer: Timer = $LifeTimer # Para que si el proyectil no choca con nada desaparezca pasado el timer
@@ -17,20 +18,25 @@ func _ready() -> void:
 	if life_timer != null:
 		life_timer.timeout.connect(_destruir)
 		
-func incicializar(nueva_direccion: Vector2, nueva_velocidad: float, nuevo_danio: float, nueva_area: float = 1.0, perforacion: int = 1) -> void:
+func inicializar(nueva_direccion: Vector2, nueva_velocidad: float, nuevo_danio: float, nueva_area: float = 1.0, perforacion: int = 1) -> void:
 	
 		direccion = nueva_direccion.normalized()
 		velocidad = nueva_velocidad
 		danio = nuevo_danio
 		area = nueva_area
 		
-		if perforaciones_restantes < 1:
+		if perforacion < 1:
 			perforaciones_restantes = 1
 		else:
 			perforaciones_restantes = perforacion
 		
 		scale = Vector2(area, area) # Para el tamapo en x (ancho) e y (alto)
 		rotation = direccion.angle() # Rotamos el proyectil para que apunte hacia donde avanza
+		al_inicializar()
+
+# Para el estilo de cada una de las subclases de los distintos proyectiles
+func al_inicializar() -> void:
+	pass # Lo sobrecargarán las clases hijas
 		
 func _physics_process(delta: float) -> void:
 	if ya_destruido == true: # No tiene que seguir avanzando si ya es destruido

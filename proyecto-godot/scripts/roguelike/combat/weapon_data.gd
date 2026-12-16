@@ -8,6 +8,7 @@ extends Resource
 @export var nombre: String = "" # Nombre del arma que el jugador verá en pantalla
 @export_multiline var descripcion: String = "" # Texto explicativo del arma
 @export var icono: Texture2D # Sprite del arma (icono)
+@export var sonido: AudioStream # Efecto de sonido al disparar o activar el arma
 
 # Grupo de escenas para las armas y proyectiles
 @export_group("Escenas")
@@ -23,9 +24,20 @@ extends Resource
 @export var cantidad_proyectiles_base: int = 1 # Número de proyectiles que lanza el arma cada vez que se activa de forma base
 @export var escala_area_base: float = 1.0 # Multiplicado del tamaño del proyectil o de la zona de impacto de forma base (1.5 = 50% más grande)
 @export var perforacion_base: int = 1 # Cantidad de enemigos que un mismo proyectil puede atravesar antes de destruirse de forma base
+@export var duracion_base: float = 0.0 #Duración base para ataques con persistencia en el mapa como charcos
+@export var empuje_base: float = 0.0 # Knockback aplicado al impactar
+@export_range(0.0, 1.0) var ralentizacion_base: float = 0.0 # Porcentaje de frenado a enemigos (0.4 = 40%)
+
+# Grupo para los atributos y limitacines de ir subiendo de nivel
+@export_group("Progresión de niveles")
+@export var nivel_maximo: int = 8 # Nivel máximo al que se puede subit un arma
+# TODO: Faltan mejoras solo aplicables a lagunas armas como: &"perforacion", &"duracion"
+@export var mejoras_disponibles: Array[StringName] = [&"danio", &"cooldown", &"cantidad", &"area"] # Mejores disponibles base aplicales a todas las armas
+
 
 # Grupo para definir las fusiones/evoluciones de las armas
 @export_group("Evolución / Fusión")
 @export var es_evolucionada: bool = false # Para marcar si el erma es un arma evolucionada
 @export var id_arma_pareja_fusion: StringName = &"" # El id_arma de la pareja 
+@export var nivel_minimo_pareja: int = 3 # Nivel mínimo exigido al arma pareja para evolucionarla
 @export var arma_evolucionada_resultado: Resource # Referencia del WeaponData al que se transforma al fusionarse

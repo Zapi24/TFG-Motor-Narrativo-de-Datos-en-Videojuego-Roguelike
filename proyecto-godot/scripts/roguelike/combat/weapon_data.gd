@@ -9,6 +9,7 @@ extends Resource
 @export_multiline var descripcion: String = "" # Texto explicativo del arma
 @export var icono: Texture2D # Sprite del arma (icono)
 @export var sonido: AudioStream # Efecto de sonido al disparar o activar el arma
+@export_range(-40.0, 6.0, 0.5) var volumen_sonido_db: float = -10.0 # Volumen del disparo en decibelios
 
 # Grupo de escenas para las armas y proyectiles
 @export_group("Escenas")
@@ -19,7 +20,7 @@ extends Resource
 @export_group("Estadísticas Base")
 @export var danio_base: float = 5.0 # PUntos de salud que resta cada impacto del arma de forma base
 @export var cooldown_base: float = 0.8 # Teimpo de espera entre ataque/disparo de forma base
-@export var rango_base: float = 400.0 # Distancia máxima (píxeles) donde llega el proyectil o el arma detecta enemigos de forma base
+@export var rango_base: float = 600.0 # Distancia máxima (píxeles) donde llega el proyectil o el arma detecta enemigos de forma base
 @export var velocidad_proyectil_base: float = 450.0 # Rapides (píxeles por segundo) a la que se desplaza el proyectil de forma base
 @export var cantidad_proyectiles_base: int = 1 # Número de proyectiles que lanza el arma cada vez que se activa de forma base
 @export var escala_area_base: float = 1.0 # Multiplicado del tamaño del proyectil o de la zona de impacto de forma base (1.5 = 50% más grande)

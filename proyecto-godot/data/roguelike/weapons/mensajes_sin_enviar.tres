@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://dhdq6vimh6w4c"]
+
+[ext_resource type="Script" uid="uid://dc8e5ai68w32v" path="res://scripts/roguelike/combat/weapon_data.gd" id="1_1llhl"]
+[ext_resource type="PackedScene" uid="uid://cn6tum68u4q2h" path="res://scenes/roguelike/combat/targeted_projectile_weapon.tscn" id="1_l08rg"]
+[ext_resource type="PackedScene" uid="uid://bnfkbspw4iw8l" path="res://scenes/roguelike/entities/projectiles/projectile1_mensaje.tscn" id="2_01ryr"]
+[ext_resource type="AudioStream" uid="uid://ddbakaubf2k4e" path="res://assets-roguelike/projectiles-sounds/mensajes_sin_enviar.ogg" id="4_fgpgf"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_1llhl"]
+size = Vector2(64, 64)
+
+[resource]
+script = ExtResource("1_1llhl")
+id_arma = &"mensajes_sin_enviar"
+nombre = "Mensajes sin Enviar"
+descripcion = "Dispara palabras nunca dichas hacia el enemigo más cercano."
+icono = SubResource("PlaceholderTexture2D_1llhl")
+sonido = ExtResource("4_fgpgf")
+volumen_sonido_db = -20.5
+escena_arma = ExtResource("1_l08rg")
+escena_proyectil = ExtResource("2_01ryr")
+cantidad_proyectiles_base = 4
+metadata/_custom_type_script = "uid://dc8e5ai68w32v"

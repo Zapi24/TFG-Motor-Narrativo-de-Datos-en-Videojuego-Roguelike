@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cn6tum68u4q2h"]
+
+[ext_resource type="Script" uid="uid://dq2j10y10nq03" path="res://scripts/roguelike/combat/targeted_projectile_weapon.gd" id="1_laoer"]
+
+[node name="TargetedProjectileWeapon" type="Node2D" unique_id=475214147]
+script = ExtResource("1_laoer")
+
+[node name="CooldownTimer" type="Timer" parent="." unique_id=232592621]

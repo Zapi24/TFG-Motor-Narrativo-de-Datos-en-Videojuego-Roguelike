@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://dsmduatj7ga5" path="res://scripts/roguelike/player/player_controller.gd" id="1_7a4u2"]
 [ext_resource type="Texture2D" uid="uid://ew1u7eypl868" path="res://assets-roguelike/placeholders-provisionales/sprite-personaje.png" id="2_o60ur"]
 [ext_resource type="Script" uid="uid://bpf0jjp7ircg0" path="res://scripts/roguelike/player/player_stats.gd" id="3_ml6pi"]
+[ext_resource type="PackedScene" uid="uid://cn6tum68u4q2h" path="res://scenes/roguelike/combat/targeted_projectile_weapon.tscn" id="4_krbrb"]
+[ext_resource type="Resource" uid="uid://dhdq6vimh6w4c" path="res://data/roguelike/weapons/mensajes_sin_enviar.tres" id="5_wmkdu"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_7a4u2"]
 radius = 30.0
@@ -44,3 +46,8 @@ shape = SubResource("CircleShape2D_ne1xs")
 [node name="InvulnerabilityTimer" type="Timer" parent="." unique_id=1155673371]
 wait_time = 0.3
 one_shot = true
+
+[node name="WeaponsContainer" type="Node2D" parent="." unique_id=1010292965]
+
+[node name="TargetedProjectileWeapon" parent="WeaponsContainer" unique_id=475214147 instance=ExtResource("4_krbrb")]
+datos = ExtResource("5_wmkdu")

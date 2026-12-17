@@ -30,6 +30,7 @@ window/stretch/aspect="expand"
 
 player=""
 enemies=""
+projectiles_container=""
 
 [input]
 

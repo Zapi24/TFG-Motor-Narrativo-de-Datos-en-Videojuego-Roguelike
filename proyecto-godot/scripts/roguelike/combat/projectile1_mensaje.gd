@@ -3,12 +3,13 @@
 extends BaseProjectile
 
 @export var palabras_posibles: Array[String] = [
-	"...",
-	"perdón",
+	"quiero verte",
+	"perdoname",
 	"ojalá",
 	"espérame",
 	"lo siento",
-	"¿por qué?"
+	"¿por qué?",
+	"no me entiendo"
 ]
 
 @onready var label_texto: Label = $LabelTexto

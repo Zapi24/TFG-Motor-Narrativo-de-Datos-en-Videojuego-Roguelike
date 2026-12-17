@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://bxt5eirm4jghh"]
+
+[ext_resource type="Script" uid="uid://b88k64677a72i" path="res://scripts/roguelike/combat/projectile.gd" id="1_wl6ks"]
+
+[node name="ProjectileBasic" type="Area2D" unique_id=1379852210]
+collision_layer = 4
+collision_mask = 18
+script = ExtResource("1_wl6ks")
+
+[node name="Visual" type="Polygon2D" parent="." unique_id=1384599188]
+polygon = PackedVector2Array(20, 0, -10, -7, -3, 0, -10, 7)
+uv = PackedVector2Array(20, 0, -10, -7, -3, 0, -10, 7)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1509075899]
+
+[node name="LifeTimer" type="Timer" parent="." unique_id=508741608]

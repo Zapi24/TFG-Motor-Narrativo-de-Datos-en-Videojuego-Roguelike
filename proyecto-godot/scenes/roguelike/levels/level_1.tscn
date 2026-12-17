@@ -115,7 +115,7 @@ y_sort_enabled = true
 [node name="Enemies" type="Node2D" parent="Entities" unique_id=617118941]
 y_sort_enabled = true
 
-[node name="Projectiles" type="Node2D" parent="Entities" unique_id=1253718642]
+[node name="Projectiles" type="Node2D" parent="Entities" unique_id=1253718642 groups=["projectiles_container"]]
 
 [node name="Drops" type="Node2D" parent="Entities" unique_id=1381504081]
 

@@ -116,13 +116,13 @@ func _comprobar_choque_obstaculo(direccion_jugador: Vector2) -> void:
 		else:
 			colisiono_con_enemigo = true
 			
-		# Si solo chocó con otros enemigos, lanzamos un rayo corto para ver si hay un muro tambien
-		if colisiono_con_enemigo == true:
-			var impacto_muro: Dictionary = _detectar_muro_delante(direccion_jugador)
-			if impacto_muro.is_empty() == false:
-				var muro: Node2D = impacto_muro["collider"] as Node2D
-				var normal_muro: Vector2 = impacto_muro["normal"]
-				_activar_o_actualizar_rodeo(normal_muro, muro, direccion_jugador)
+	# Si solo chocó con otros enemigos, lanzamos un rayo corto para ver si hay un muro tambien
+	if colisiono_con_enemigo == true:
+		var impacto_muro: Dictionary = _detectar_muro_delante(direccion_jugador)
+		if impacto_muro.is_empty() == false:
+			var muro: Node2D = impacto_muro["collider"] as Node2D
+			var normal_muro: Vector2 = impacto_muro["normal"]
+			_activar_o_actualizar_rodeo(normal_muro, muro, direccion_jugador)
 				
 func _activar_o_actualizar_rodeo(normal: Vector2, obstaculo: Node2D, direccion_jugador: Vector2) -> void:
 	if normal == Vector2.ZERO:

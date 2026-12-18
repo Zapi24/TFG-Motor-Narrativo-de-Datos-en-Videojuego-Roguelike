@@ -4,6 +4,9 @@
 [ext_resource type="Texture2D" uid="uid://yaq1tegdo584" path="res://assets-roguelike/placeholders-provisionales/textura-muro.jpg" id="1_hi7ua"]
 [ext_resource type="Script" uid="uid://daxairer7kg5g" path="res://scripts/roguelike/systems/enemy_spawner.gd" id="3_ylfoc"]
 [ext_resource type="PackedScene" uid="uid://x0xaowe8vmo6" path="res://scenes/roguelike/entities/enemies/enemy_basic.tscn" id="4_ysso2"]
+[ext_resource type="Script" uid="uid://bsbot7njst6o7" path="res://scripts/roguelike/progression/drop_manager.gd" id="5_0mxiw"]
+[ext_resource type="PackedScene" uid="uid://bmqo7h3sqpah0" path="res://scenes/roguelike/entities/pickups/exp_orb.tscn" id="6_0l0vw"]
+[ext_resource type="Script" uid="uid://b5e8t54drj3ft" path="res://scripts/roguelike/progression/experiencie_manager.gd" id="7_76v3x"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a0x7h"]
 size = Vector2(128, 128)
@@ -127,4 +130,14 @@ escena_enemigo = ExtResource("4_ysso2")
 contenedor_enemigos = NodePath("../../Entities/Enemies")
 
 [node name="SpawnTimer" type="Timer" parent="Systems/EnemySpawner" unique_id=1171456971]
+wait_time = 0.3
 autostart = true
+
+[node name="DropManager" type="Node" parent="Systems" unique_id=1493792524 node_paths=PackedStringArray("contenedor_enemigos", "contenedor_drops")]
+script = ExtResource("5_0mxiw")
+escena_orbe = ExtResource("6_0l0vw")
+contenedor_enemigos = NodePath("../../Entities/Enemies")
+contenedor_drops = NodePath("../../Entities/Drops")
+
+[node name="ExperiencieManager" type="Node" parent="Systems" unique_id=28375511]
+script = ExtResource("7_76v3x")

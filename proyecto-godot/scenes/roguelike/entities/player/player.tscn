@@ -5,12 +5,17 @@
 [ext_resource type="Script" uid="uid://bpf0jjp7ircg0" path="res://scripts/roguelike/player/player_stats.gd" id="3_ml6pi"]
 [ext_resource type="PackedScene" uid="uid://cn6tum68u4q2h" path="res://scenes/roguelike/combat/targeted_projectile_weapon.tscn" id="4_krbrb"]
 [ext_resource type="Resource" uid="uid://dhdq6vimh6w4c" path="res://data/roguelike/weapons/mensajes_sin_enviar.tres" id="5_wmkdu"]
+[ext_resource type="Script" uid="uid://cxfklbyx8yfcn" path="res://scripts/roguelike/player/pickup_collector.gd" id="6_fr7dj"]
+[ext_resource type="AudioStream" uid="uid://ccy1obhfmg25s" path="res://assets-roguelike/sounds/pop.ogg" id="7_k88bs"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_7a4u2"]
 radius = 30.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ne1xs"]
 radius = 33.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_a0x7h"]
+radius = 80.0
 
 [node name="Player" type="CharacterBody2D" unique_id=1842788962 groups=["player"]]
 collision_mask = 16
@@ -51,3 +56,14 @@ one_shot = true
 
 [node name="TargetedProjectileWeapon" parent="WeaponsContainer" unique_id=475214147 instance=ExtResource("4_krbrb")]
 datos = ExtResource("5_wmkdu")
+
+[node name="PickupArea" type="Area2D" parent="." unique_id=1964095971]
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+script = ExtResource("6_fr7dj")
+sonido_recogida = ExtResource("7_k88bs")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PickupArea" unique_id=1266930044]
+position = Vector2(0, 16)
+shape = SubResource("CircleShape2D_a0x7h")

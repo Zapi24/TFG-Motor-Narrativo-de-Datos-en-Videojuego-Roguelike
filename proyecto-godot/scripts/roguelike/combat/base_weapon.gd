@@ -18,6 +18,14 @@ var bonus_area: float = 0.0
 var bonus_perforacion: int = 0
 var bonus_duracion: float = 0.0
 
+# Modificadores para los amuletos (son distintos a als mejoras propias del arma)
+var mult_danio_global: float = 1.0
+var mult_cooldown_global: float = 1.0
+var mult_area_global: float = 1.0
+var mult_velocidad_proyectil_global: float = 1.0
+var bonus_cantidad_global: int = 0
+var bonus_duracion_global: float = 0.0
+
 func _ready() -> void:
 	# Creamos el reproductor en el bus de efectos de sonido
 	reproductor_sonido = AudioStreamPlayer.new()
@@ -63,27 +71,45 @@ func actualizar_cooldown() -> void:
 
 	cooldown_timer.wait_time = tiempo_espera
 	
+	
+func _usa_mejora(etiqueta: StringName) -> bool:
+	if datos == null:
+		return false
+	return datos.mejoras_disponibles.has(etiqueta)
+	
 # Getters de estadísticas finales, devuelve el valor base + la mejora
 func get_danio_final() -> float:
-	return datos.danio_base + bonus_danio
+	return (datos.danio_base + bonus_danio) * mult_danio_global
 
 func get_cooldown_final() -> float:
-	return datos.cooldown_base * multiplicador_cooldown
-	
+	return datos.cooldown_base * multiplicador_cooldown * mult_cooldown_global
+
 func get_velocidad_proyectil_final() -> float:
-	return datos.velocidad_proyectil_base * multiplicador_velocidad_proyectil
+	var vel_total: float = datos.velocidad_proyectil_base * multiplicador_velocidad_proyectil
+	if _usa_mejora(&"velocidad_proyectil"):
+		vel_total = vel_total * mult_velocidad_proyectil_global
+	return vel_total
 
 func get_cantidad_final() -> int:
-	return datos.cantidad_proyectiles_base + bonus_cantidad
+	var total: int = datos.cantidad_proyectiles_base + bonus_cantidad
+	if _usa_mejora(&"cantidad"):
+		total = total + bonus_cantidad_global
+	return total
 
 func get_area_final() -> float:
-	return datos.escala_area_base + bonus_area
-
-func get_perforacion_final() -> int:
-	return datos.perforacion_base + bonus_perforacion
+	var area_total: float = datos.escala_area_base + bonus_area
+	if _usa_mejora(&"area"):
+		area_total = area_total * mult_area_global
+	return area_total
 
 func get_duracion_final() -> float:
-	return datos.duracion_base + bonus_duracion
+	var duracion_total: float = datos.duracion_base + bonus_duracion
+	if _usa_mejora(&"duracion"):
+		duracion_total = duracion_total + bonus_duracion_global
+	return duracion_total
+	
+func get_perforacion_final() -> int:
+	return datos.perforacion_base + bonus_perforacion
 	
 # Los distintos tipos de mejora que podemos aplicar al subir de nivel
 func aplicar_mejora(tipo_mejora: StringName) -> void:
@@ -108,3 +134,40 @@ func aplicar_mejora(tipo_mejora: StringName) -> void:
 			bonus_duracion += 0.5
 
 	nivel_actual += 1 # Aumentamos el nivel
+	
+func set_mult_danio_global(nuevo_mult: float) -> void:
+	if nuevo_mult < 0.1:
+		mult_danio_global = 0.1
+	else:
+		mult_danio_global = nuevo_mult
+
+func set_mult_cooldown_global(nuevo_mult: float) -> void:
+	if nuevo_mult < 0.1:
+		mult_cooldown_global = 0.1
+	else:
+		mult_cooldown_global = nuevo_mult
+	actualizar_cooldown()
+
+func set_mult_area_global(nuevo_mult: float) -> void:
+	if nuevo_mult < 0.1:
+		mult_area_global = 0.1
+	else:
+		mult_area_global = nuevo_mult
+
+func set_mult_velocidad_proyectil_global(nuevo_mult: float) -> void:
+	if nuevo_mult < 0.1:
+		mult_velocidad_proyectil_global = 0.1
+	else:
+		mult_velocidad_proyectil_global = nuevo_mult
+
+func set_bonus_cantidad_global(bonus: int) -> void:
+	if bonus < 0:
+		bonus_cantidad_global = 0
+	else:
+		bonus_cantidad_global = bonus
+
+func set_bonus_duracion_global(bonus: float) -> void:
+	if bonus < 0.0:
+		bonus_duracion_global = 0.0
+	else:
+		bonus_duracion_global = bonus

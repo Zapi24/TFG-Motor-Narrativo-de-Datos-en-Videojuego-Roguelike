@@ -14,6 +14,10 @@ signal ha_muerto(posicion_muerte: Vector2, experiencia_otorgada: int)
 @export_range(0.2, 1.0, 0.05) var factor_velocidad_rodeo: float = 0.4 # Velocidad reducida al bordear
 @export var duracion_rodeo: float = 0.35 # Segundos que mantiene el desvío tras chocar con un muro
 
+
+@export var friccion_empuje: float = 700.0
+var velocidad_empuje: Vector2 = Vector2.ZERO
+
 # Constantes internas para el comportamiento antibloqueo
 const DISTANCIA_DETECCION_MURO: float = 120.0
 const TIEMPO_ATASCO_PARA_INVERTIR: float = 0.25
@@ -63,8 +67,9 @@ func _physics_process(delta: float) -> void:
 		direccion_movimiento = direccion_mezclada.normalized()
 		velocidad_actual = velocidad * factor_velocidad_rodeo
 	
-	velocity = direccion_movimiento * velocidad_actual
+	velocity = (direccion_movimiento * velocidad_actual) + velocidad_empuje
 	move_and_slide()
+	velocidad_empuje = velocidad_empuje.move_toward(Vector2.ZERO, friccion_empuje * delta)
 	
 	# Despues de movernos revisamos si hemos chocado contra algún obstáculo
 	_comprobar_choque_obstaculo(direccion_jugador)
@@ -213,3 +218,7 @@ func morir() -> void:
 	ha_muerto.emit(global_position, experiencia_al_morir)
 	queue_free()
 		
+func aplicar_empuje(impulso: Vector2) -> void:
+	velocidad_empuje = velocidad_empuje + impulso
+	if velocidad_empuje.length() > 450.0:
+		velocidad_empuje = velocidad_empuje.limit_length(450.0)

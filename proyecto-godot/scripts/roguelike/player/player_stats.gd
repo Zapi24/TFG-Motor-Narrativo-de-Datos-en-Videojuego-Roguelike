@@ -13,11 +13,15 @@ signal ha_muerto # Avisa cuando el jugador llega a 0 en vida
 @export var timer_invulnerabilidad: Timer
 
 var vida_actual: float = 0.0
+var vida_maxima_base: float = 100.0
+var regeneracion_por_seg: float = 0.0
+
 var es_invulnerable: bool = false
 var esta_muerto: bool = false
 var tween_parpadeo: Tween = null
 
 func _ready() -> void:
+	vida_maxima_base = vida_maxima
 	vida_actual = vida_maxima # Empezamos con toda la vida
 	vida_cambiada.emit(vida_actual, vida_maxima) # Para que la barra de vida empiece llena
 
@@ -28,6 +32,14 @@ func _ready() -> void:
 
 	if hurtbox != null:
 		hurtbox.body_entered.connect(_on_hurtbox_body_entered) # Conectamos la señal body_entered con nuestra función
+
+func _process(delta: float) -> void:
+	if esta_muerto == true:
+		return
+	
+	# Para que se vaya curando con regeneración de vida
+	if regeneracion_por_seg > 0.0 and vida_actual < vida_maxima:
+		curar(regeneracion_por_seg * delta)
 
 # Se ejecuta cuando un enemigo entra en la hutbox del jugador
 func _on_hurtbox_body_entered(cuerpo: Node2D) -> void:
@@ -118,3 +130,28 @@ func _obtener_danio_de_enemigo(enemigo: Node2D) -> float:
 		return float(enemigo.danio_contacto)
 	else:
 		return 5.0 # Daño por defecto si el enemigo no tiene esa variable definida (no debería xd)
+		
+func set_bonus_vida_max(bonus_vida: float) -> void:
+	var nueva_vida_max: float = vida_maxima_base + bonus_vida
+	
+	if nueva_vida_max < 1.0:
+		nueva_vida_max = 1.0
+	
+	var diferencia: float = nueva_vida_max - vida_maxima
+	vida_maxima = nueva_vida_max
+	
+	# Al subir la vida maxima con SUdadera sumamos esa diferencia
+	if diferencia > 0.0 and esta_muerto == false:
+		vida_actual = vida_actual + diferencia
+		
+	if vida_actual > vida_maxima:
+		vida_actual = vida_maxima
+		
+	vida_cambiada.emit(vida_actual, vida_maxima)
+	
+func set_regeneracion(nueva_regen: float) -> void:
+	if nueva_regen < 0.0:
+		regeneracion_por_seg = 0.0
+	else:
+		regeneracion_por_seg = nueva_regen
+	

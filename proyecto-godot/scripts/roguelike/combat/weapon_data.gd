@@ -32,9 +32,8 @@ extends Resource
 # Grupo para los atributos y limitacines de ir subiendo de nivel
 @export_group("Progresión de niveles")
 @export var nivel_maximo: int = 8 # Nivel máximo al que se puede subit un arma
-# TODO: Faltan mejoras solo aplicables a lagunas armas como: &"perforacion", &"duracion"
-@export var mejoras_disponibles: Array[StringName] = [&"danio", &"cooldown", &"cantidad", &"area"] # Mejores disponibles base aplicales a todas las armas
-
+# Mejoras universales que tienen todas las armas, cada arma individual aparte aplcia sus propias mejoras
+@export var mejoras_disponibles: Array[StringName] = [&"danio", &"cooldown"]
 
 # Grupo para definir las fusiones/evoluciones de las armas
 @export_group("Evolución / Fusión")

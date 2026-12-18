@@ -19,4 +19,5 @@ volumen_sonido_db = -20.5
 escena_arma = ExtResource("1_l08rg")
 escena_proyectil = ExtResource("2_01ryr")
 cantidad_proyectiles_base = 3
+mejoras_disponibles = Array[StringName]([&"danio", &"cooldown", &"cantidad", &"velocidad_proyectil"])
 metadata/_custom_type_script = "uid://dc8e5ai68w32v"

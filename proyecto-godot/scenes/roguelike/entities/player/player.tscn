@@ -6,7 +6,9 @@
 [ext_resource type="PackedScene" uid="uid://cn6tum68u4q2h" path="res://scenes/roguelike/combat/targeted_projectile_weapon.tscn" id="4_krbrb"]
 [ext_resource type="Resource" uid="uid://dhdq6vimh6w4c" path="res://data/roguelike/weapons/mensajes_sin_enviar.tres" id="5_wmkdu"]
 [ext_resource type="Script" uid="uid://cxfklbyx8yfcn" path="res://scripts/roguelike/player/pickup_collector.gd" id="6_fr7dj"]
+[ext_resource type="PackedScene" uid="uid://cgbsfwlvgbnxl" path="res://scenes/roguelike/combat/aura_weapon.tscn" id="6_k88bs"]
 [ext_resource type="AudioStream" uid="uid://ccy1obhfmg25s" path="res://assets-roguelike/sounds/pop.ogg" id="7_k88bs"]
+[ext_resource type="Resource" uid="uid://brs0bb7kgp7ku" path="res://data/roguelike/weapons/burbuja_de_silencio.tres" id="7_lac8h"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_7a4u2"]
 radius = 30.0
@@ -56,6 +58,9 @@ one_shot = true
 
 [node name="TargetedProjectileWeapon" parent="WeaponsContainer" unique_id=475214147 instance=ExtResource("4_krbrb")]
 datos = ExtResource("5_wmkdu")
+
+[node name="AuraWeapon" parent="WeaponsContainer" unique_id=1353539946 instance=ExtResource("6_k88bs")]
+datos = ExtResource("7_lac8h")
 
 [node name="PickupArea" type="Area2D" parent="." unique_id=1964095971]
 collision_layer = 0

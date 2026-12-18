@@ -4,14 +4,22 @@ extends BaseWeapon
 @export var segmentos: int = 48
 @export var grosor_anillo: float = 1.5
 @export var amplitud_trazo: float = 1.2 # Genera una imperfeccioin para mejorar la estética
-@export var vel_giro: float = 0.25
+@export var vel_giro: float = 0.45
 @export var color_anillo: Color = Color(0.769, 0.804, 0.839, 0.45)  
 @export var color_halo: Color = Color(0.549, 0.651, 0.757, 0.14)  
+
+# Para la apertura y cierre en ciclos 
+@export_group("Ciclos")
+@export var usar_ciclo_activo: bool = true
+@export var intervalo_tick: float = 0.55 # Frecuencia de pulsos de daño mientras está abierta
+@export var duracion_activa_defecto: float = 4.0 
+@export var descanso_minimo: float = 0.6 # Evita aperturas y cierres demasiado bruscos
 
 @export_group("Audio")
 @export var tiempo_transicion: float = 0.45 # Tiempo de la transicion al lanzar y esconder el anillo 
 
 const VOLUMEN_SILENCIO_DB: float = -80.0
+
 
 @onready var area_aura: Area2D = $AreaAura
 @onready var colision: CollisionShape2D = $AreaAura/CollisionShape2D
@@ -26,6 +34,10 @@ var alfa_pulso: float = 1.0
 var tween_pulso: Tween = null
 var tamano_halo: float = 128.0
 
+# Timer para los ciclos de apertura y cierre
+var tick_timer: Timer = null
+var duracion_timer: Timer = null
+
 # Variavles para el despliegue del aura y su sonido 
 var aura_activa: bool = false
 var escala_despliegue: float = 0.0 # 0.0 = plegada, 1.0 = desplegada al completo
@@ -37,22 +49,63 @@ var posicion_audio: float = 0.0 # Segundo exacto en el que se apagó la última 
 func _ready() -> void:
 	super._ready() # Ejecutamos el ready de base_weapon.gd
 	
+	_preparar_timers_ciclo()
 	_preparar_colision()
 	_preparar_anillo()
 	_preparar_sonido_aura()
 	
 	if halo != null and halo.texture != null:
-		tamano_halo = halo.texture.get_width()
+		tamano_halo = float(halo.texture.get_width())
 		if tamano_halo < 1.0:
 			tamano_halo = 1.0
 			
 	if visual != null:
-			visual.scale = Vector2.ZERO
-			visual.visible = false
+		visual.scale = Vector2.ZERO
+		visual.visible = false
 	
 	_actualizar_radio()
 	activar_aura()
 	
+# Sobrescribimos el timeout de cooldown_timer
+func _on_cooldown_timer_timeout() -> void:
+	if aura_activa == false:
+		activar_aura()
+		
+# Sobrescribimos actualizar_cooldown()
+func actualizar_cooldown() -> void:
+	if datos == null or cooldown_timer == null:
+		return
+	cooldown_timer.wait_time = get_tiempo_descanso()
+
+# Devuelve el tiempo de descando respetando el minimo
+func get_tiempo_descanso() -> float:
+	if get_cooldown_final() < descanso_minimo:
+		return descanso_minimo
+	else:
+		return get_cooldown_final()
+		
+# Devuelve cuánto tiempo permanece abierta el aura
+func get_duracion_activa() -> float:
+	var duracion: float = get_duracion_final()
+	if duracion <= 0.0:
+		duracion = duracion_activa_defecto
+	return maxf(tiempo_transicion + 0.3, duracion)
+	
+func _preparar_timers_ciclo() -> void:
+	if cooldown_timer != null:
+		cooldown_timer.one_shot = true
+		cooldown_timer.stop()
+
+	tick_timer = Timer.new()
+	tick_timer.one_shot = false
+	tick_timer.timeout.connect(ejecutar_ataque)
+	add_child(tick_timer)
+
+	duracion_timer = Timer.new()
+	duracion_timer.one_shot = true
+	duracion_timer.timeout.connect(desactivar_aura)
+	add_child(duracion_timer)
+		
 func _process(delta: float) -> void:
 	
 	tiempo_anim = tiempo_anim + delta
@@ -64,11 +117,12 @@ func _process(delta: float) -> void:
 		var escala_final: float = respiracion * escala_pulso * escala_despliegue # Cuando el arma hace daño mostramos un efecto
 		visual.scale = Vector2(escala_final, escala_final)
 		visual.visible = escala_despliegue > 0.01
-
+		
 	# Hace girar el borde del anillo despacio y de forma continua
 	if anillo != null:
 		anillo.rotation = anillo.rotation + (vel_giro * delta)
 		anillo.modulate.a = clampf(alfa_pulso * escala_despliegue, 0.0, 1.4) # Cuando el arma hace daño mostramos el efecto (mayor opacidad, brillo)
+		
 	
 	if halo != null:
 		halo.modulate.a = color_halo.a * escala_despliegue
@@ -105,25 +159,26 @@ func ejecutar_ataque() -> void:
 # Activa el aura con un fadein y reanuda el audio donde se quedo
 func activar_aura() -> void:
 	if aura_activa == true:
-		return
+			return
 
 	aura_activa = true
 
 	if cooldown_timer != null:
-		actualizar_cooldown()
-		cooldown_timer.start()
+		cooldown_timer.stop()
+
+	if tick_timer != null:
+		tick_timer.start(maxf(0.1, intervalo_tick))
+
+	if duracion_timer != null and usar_ciclo_activo == true:
+		duracion_timer.start(get_duracion_activa())
 
 	if tween_despliegue != null and tween_despliegue.is_running():
 		tween_despliegue.kill()
 
-	# Reanudamos el audio desde el segundo en el que se quedo
 	if reproductor_aura != null and reproductor_aura.stream != null:
-		
 		var duracion_audio: float = reproductor_aura.stream.get_length()
-		
 		if duracion_audio > 0.0 and posicion_audio >= duracion_audio:
 			posicion_audio = 0.0
-			
 		if reproductor_aura.playing == false:
 			reproductor_aura.play(posicion_audio)
 
@@ -136,12 +191,15 @@ func activar_aura() -> void:
 # Oculta el aura don fadeout u baja el volumen hasta pausar el audio
 func desactivar_aura() -> void:
 	if aura_activa == false:
-		return
+			return
 
 	aura_activa = false
 
-	if cooldown_timer != null:
-		cooldown_timer.stop()
+	if tick_timer != null:
+		tick_timer.stop()
+
+	if duracion_timer != null:
+		duracion_timer.stop()
 
 	if tween_despliegue != null and tween_despliegue.is_running():
 		tween_despliegue.kill()
@@ -152,17 +210,19 @@ func desactivar_aura() -> void:
 	if reproductor_aura != null:
 		tween_despliegue.tween_property(reproductor_aura, "volume_db", VOLUMEN_SILENCIO_DB, tiempo_transicion).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 
-	# Cuando acaba de bajar el volumen y plegarse, guardamos el segundo y paramos el audio
 	tween_despliegue.chain().tween_callback(_finalizar_apagado_audio)
 
 # Guarda el segundo exacto del audio deteniendolo al final
 func _finalizar_apagado_audio() -> void:
-	if aura_activa == true or reproductor_aura == null:
+	if aura_activa == true:
 		return
 
-	if reproductor_aura.playing == true:
+	if reproductor_aura != null and reproductor_aura.playing == true:
 		posicion_audio = reproductor_aura.get_playback_position()
 		reproductor_aura.stop()
+
+	if cooldown_timer != null and usar_ciclo_activo == true:
+		cooldown_timer.start(get_tiempo_descanso())
 
 # Crea y configura el AudioStreamPlayer el Aura en el bus EfectosSonido
 func _preparar_sonido_aura() -> void:
@@ -205,6 +265,7 @@ func _preparar_anillo() -> void:
 	if halo != null:
 		halo.modulate = color_halo
 		
+		
 func _actualizar_radio() -> void:
 	if datos == null:
 		return
@@ -225,7 +286,7 @@ func _actualizar_radio() -> void:
 
 	if anillo != null:
 		anillo.points = _crear_anillo(radio_obj)
-
+		
 	if halo != null:
 		var escala_halo: float = (radio_obj * 2.0) / tamano_halo
 		halo.scale = Vector2(escala_halo, escala_halo)
@@ -240,9 +301,8 @@ func _crear_anillo(radio: float) -> PackedVector2Array:
 	return puntos
 	
 func _pulso_tick() -> void:
-	if tween_pulso != null:
-		if tween_pulso.is_running():
-			tween_pulso.kill()
+	if tween_pulso != null and tween_pulso.is_running():
+		tween_pulso.kill()
 
 	escala_pulso = 1.07
 	alfa_pulso = 1.4

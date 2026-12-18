@@ -7,6 +7,8 @@
 [ext_resource type="Script" uid="uid://bsbot7njst6o7" path="res://scripts/roguelike/progression/drop_manager.gd" id="5_0mxiw"]
 [ext_resource type="PackedScene" uid="uid://bmqo7h3sqpah0" path="res://scenes/roguelike/entities/pickups/exp_orb.tscn" id="6_0l0vw"]
 [ext_resource type="Script" uid="uid://b5e8t54drj3ft" path="res://scripts/roguelike/progression/experiencie_manager.gd" id="7_76v3x"]
+[ext_resource type="Script" uid="uid://bb0dohyqlo8pc" path="res://scripts/roguelike/systems/hit_audio_manager.gd" id="8_76v3x"]
+[ext_resource type="AudioStream" uid="uid://cqsxbe4bmfwsw" path="res://assets-roguelike/sounds/hit-enemy.ogg" id="9_ndl43"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a0x7h"]
 size = Vector2(128, 128)
@@ -14,6 +16,7 @@ size = Vector2(128, 128)
 [node name="Level1" type="Node2D" unique_id=1770878440]
 
 [node name="World" type="Node2D" parent="." unique_id=907414638]
+z_index = -10
 
 [node name="Ground" type="ColorRect" parent="World" unique_id=209036349]
 offset_left = -2000.0
@@ -141,3 +144,8 @@ contenedor_drops = NodePath("../../Entities/Drops")
 
 [node name="ExperiencieManager" type="Node" parent="Systems" unique_id=28375511]
 script = ExtResource("7_76v3x")
+
+[node name="HitAudioManager" type="Node" parent="Systems" unique_id=274378942 node_paths=PackedStringArray("contenedor_enemigos")]
+script = ExtResource("8_76v3x")
+contenedor_enemigos = NodePath("../../Entities/Enemies")
+sonido_golpe = ExtResource("9_ndl43")

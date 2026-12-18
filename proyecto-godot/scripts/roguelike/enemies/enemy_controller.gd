@@ -2,6 +2,7 @@
 extends CharacterBody2D
 
 signal ha_muerto(posicion_muerte: Vector2, experiencia_otorgada: int)
+signal recibio_danio
 
 @export var velocidad: float = 80.0
 @export var vida_maxima: float = 10.0
@@ -211,6 +212,7 @@ func _elegir_tangente_rodeo(normal: Vector2, obstaculo: Node2D,  direccion_jugad
 		
 func recibir_danio(cantidad: float) -> void:
 	vida_actual = vida_actual - cantidad
+	recibio_danio.emit()
 	if vida_actual <= 0.0:
 		morir()
 

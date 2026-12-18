@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://cgbsfwlvgbnxl"]
+
+[ext_resource type="Script" uid="uid://ckd2yairftj6x" path="res://scripts/roguelike/combat/aura_weapon.gd" id="1_wqrim"]
+
+[sub_resource type="Gradient" id="Gradient_whegl"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ttpkk"]
+gradient = SubResource("Gradient_whegl")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_wqrim"]
+radius = 90.0
+
+[node name="AuraWeapon" type="Node2D" unique_id=1353539946]
+script = ExtResource("1_wqrim")
+
+[node name="CooldownTimer" type="Timer" parent="." unique_id=1288608835]
+
+[node name="Visual" type="Node2D" parent="." unique_id=534654483]
+z_index = -1
+position = Vector2(0, 16)
+
+[node name="Halo" type="Sprite2D" parent="Visual" unique_id=1686361553]
+texture = SubResource("GradientTexture2D_ttpkk")
+
+[node name="Anillo" type="Line2D" parent="Visual" unique_id=1266838943]
+
+[node name="AreaAura" type="Area2D" parent="." unique_id=2028211870]
+position = Vector2(0, 16)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaAura" unique_id=1435637640]
+shape = SubResource("CircleShape2D_wqrim")

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dq8ama5wtarok"]
+
+[ext_resource type="Script" uid="uid://ckoyvqtv1anxx" path="res://scripts/roguelike/progression/item_data.gd" id="1_73r3n"]
+
+[resource]
+script = ExtResource("1_73r3n")
+id_objeto = &"carta_doblada"
+nombre = "Carta doblada"
+descripcion = "Tengo que guardarla bien."
+tipo_stat = 9
+valor_por_nivel = 0.5
+requiere_mejora_arma = &"duracion"
+metadata/_custom_type_script = "uid://ckoyvqtv1anxx"

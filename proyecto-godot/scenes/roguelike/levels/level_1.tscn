@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://b5e8t54drj3ft" path="res://scripts/roguelike/progression/experiencie_manager.gd" id="7_76v3x"]
 [ext_resource type="Script" uid="uid://bb0dohyqlo8pc" path="res://scripts/roguelike/systems/hit_audio_manager.gd" id="8_76v3x"]
 [ext_resource type="AudioStream" uid="uid://cqsxbe4bmfwsw" path="res://assets-roguelike/sounds/hit-enemy.ogg" id="9_ndl43"]
+[ext_resource type="Script" uid="uid://bltcuxu3wg6qe" path="res://scripts/roguelike/progression/inventory_manager.gd" id="10_ndl43"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a0x7h"]
 size = Vector2(128, 128)
@@ -149,3 +150,7 @@ script = ExtResource("7_76v3x")
 script = ExtResource("8_76v3x")
 contenedor_enemigos = NodePath("../../Entities/Enemies")
 sonido_golpe = ExtResource("9_ndl43")
+
+[node name="InventoryManager" type="Node" parent="Systems" unique_id=265705680 node_paths=PackedStringArray("jugador")]
+script = ExtResource("10_ndl43")
+jugador = NodePath("../../Entities/Player")

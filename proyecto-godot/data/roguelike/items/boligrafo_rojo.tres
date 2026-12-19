@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://c0avxgt4oxjey"]
+
+[ext_resource type="Script" uid="uid://ckoyvqtv1anxx" path="res://scripts/roguelike/progression/item_data.gd" id="1_3do86"]
+
+[resource]
+script = ExtResource("1_3do86")
+id_objeto = &"boligrafo_rojo"
+nombre = "Bolígrafo rojo"
+descripcion = "Las palabras que más marcan y más duelen."
+tipo_stat = 5
+valor_por_nivel = 0.12
+metadata/_custom_type_script = "uid://ckoyvqtv1anxx"

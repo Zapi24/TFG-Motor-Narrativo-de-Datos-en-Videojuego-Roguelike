@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dtimgat0u16ir"]
+
+[ext_resource type="Script" uid="uid://ckoyvqtv1anxx" path="res://scripts/roguelike/progression/item_data.gd" id="1_dcv0a"]
+
+[resource]
+script = ExtResource("1_dcv0a")
+id_objeto = &"zapatillas_desgastadas"
+nombre = "Zapatillas desgastadas"
+descripcion = "Para evadir mis problemas más rápidamente."
+metadata/_custom_type_script = "uid://ckoyvqtv1anxx"

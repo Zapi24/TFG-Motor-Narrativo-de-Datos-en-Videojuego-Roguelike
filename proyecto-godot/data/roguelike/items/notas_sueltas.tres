@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bmpf82r7rfmnx"]
+
+[ext_resource type="Script" uid="uid://ckoyvqtv1anxx" path="res://scripts/roguelike/progression/item_data.gd" id="1_h402q"]
+
+[resource]
+script = ExtResource("1_h402q")
+id_objeto = &"notas_sueltas"
+nombre = "Notas sueltas"
+descripcion = "No paro de pensar en la misma idea una y otra vez."
+tipo_stat = 8
+valor_por_nivel = 1.0
+nivel_maximo = 3
+requiere_mejora_arma = &"cantidad"
+metadata/_custom_type_script = "uid://ckoyvqtv1anxx"

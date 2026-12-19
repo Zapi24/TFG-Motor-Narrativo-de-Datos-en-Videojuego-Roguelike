@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://b7t2taqkxqdao"]
+
+[ext_resource type="Script" uid="uid://ckoyvqtv1anxx" path="res://scripts/roguelike/progression/item_data.gd" id="1_krw0q"]
+
+[resource]
+script = ExtResource("1_krw0q")
+id_objeto = &"gafas_empanadas"
+nombre = "Gafas empañadas"
+descripcion = "Todo se vuelve más difuso y grande alrededor."
+tipo_stat = 6
+valor_por_nivel = 0.12
+requiere_mejora_arma = &"area"
+metadata/_custom_type_script = "uid://ckoyvqtv1anxx"

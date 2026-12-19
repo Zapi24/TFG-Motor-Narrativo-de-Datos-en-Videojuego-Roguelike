@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://ji86irax6oph"]
+
+[ext_resource type="Script" uid="uid://ckoyvqtv1anxx" path="res://scripts/roguelike/progression/item_data.gd" id="1_74c6f"]
+
+[resource]
+script = ExtResource("1_74c6f")
+id_objeto = &"auriculares"
+nombre = "Auriculares"
+descripcion = "Necesito aislarme del mundo exterior."
+tipo_stat = 1
+valor_por_nivel = 0.8
+metadata/_custom_type_script = "uid://ckoyvqtv1anxx"

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://ct6b745qsf2g7"]
+
+[ext_resource type="Script" uid="uid://ckoyvqtv1anxx" path="res://scripts/roguelike/progression/item_data.gd" id="1_k2so6"]
+
+[resource]
+script = ExtResource("1_k2so6")
+id_objeto = &"perfume"
+nombre = "Perfume"
+descripcion = "Hay que oler bien para causar buena impresión."
+tipo_stat = 3
+valor_por_nivel = 0.25
+metadata/_custom_type_script = "uid://ckoyvqtv1anxx"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bx1443540c8d7"]
+
+[ext_resource type="Script" uid="uid://ckoyvqtv1anxx" path="res://scripts/roguelike/progression/item_data.gd" id="1_8im8u"]
+
+[resource]
+script = ExtResource("1_8im8u")
+id_objeto = &"reloj_atrasado"
+nombre = "Reloj atrasado"
+descripcion = "Tengo que llegar antes de que sea tarde."
+tipo_stat = 7
+valor_por_nivel = 0.15
+requiere_mejora_arma = &"velocidad_proyectil"
+metadata/_custom_type_script = "uid://ckoyvqtv1anxx"

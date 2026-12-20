@@ -12,10 +12,10 @@
 radius = 30.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ne1xs"]
-radius = 33.0
+radius = 28.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_a0x7h"]
-radius = 80.0
+radius = 60.0
 
 [node name="Player" type="CharacterBody2D" unique_id=1842788962 groups=["player"]]
 collision_mask = 16
@@ -53,6 +53,7 @@ wait_time = 0.3
 one_shot = true
 
 [node name="WeaponsContainer" type="Node2D" parent="." unique_id=1010292965]
+visible = false
 
 [node name="TargetedProjectileWeapon" parent="WeaponsContainer" unique_id=475214147 instance=ExtResource("4_krbrb")]
 datos = ExtResource("5_wmkdu")

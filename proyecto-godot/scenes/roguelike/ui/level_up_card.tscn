@@ -1,0 +1,84 @@
+[gd_scene format=3 uid="uid://3wac1o7j7n2a"]
+
+[ext_resource type="Script" uid="uid://bnft0dksarhkh" path="res://scripts/roguelike/ui/level_up_card.gd" id="1_ppypo"]
+
+[node name="LevelUpCard" type="Control" unique_id=373875404]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_ppypo")
+
+[node name="Visual" type="Control" parent="." unique_id=474043468]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Sombra" type="Panel" parent="Visual" unique_id=2112877162]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="MarcoFantasma" type="Panel" parent="Visual" unique_id=1205892669]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Fondo" type="Panel" parent="Visual" unique_id=979152656]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="SolapaTipo" type="PanelContainer" parent="Visual" unique_id=954053700]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="EtiquetaTipo" type="Label" parent="Visual/SolapaTipo" unique_id=96166272]
+layout_mode = 2
+
+[node name="Indice" type="Label" parent="Visual" unique_id=518740751]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+
+[node name="Contenido" type="VBoxContainer" parent="Visual" unique_id=490968747]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Emblema" type="Control" parent="Visual/Contenido" unique_id=1436660048]
+layout_mode = 2
+
+[node name="RomboExterno" type="Panel" parent="Visual/Contenido/Emblema" unique_id=981881437]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="RomboInterno" type="Panel" parent="Visual/Contenido/Emblema" unique_id=2024411177]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Icono" type="TextureRect" parent="Visual/Contenido/Emblema" unique_id=561867635]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Titulo" type="Label" parent="Visual/Contenido" unique_id=32288628]
+layout_mode = 2
+
+[node name="Nivel" type="Label" parent="Visual/Contenido" unique_id=2028300344]
+layout_mode = 2
+
+[node name="Separador" type="ColorRect" parent="Visual/Contenido" unique_id=230855092]
+layout_mode = 2
+
+[node name="Efecto" type="Label" parent="Visual/Contenido" unique_id=916213993]
+layout_mode = 2
+
+[node name="Descripcion" type="Label" parent="Visual/Contenido" unique_id=1060184277]
+layout_mode = 2
+
+[node name="AreaClick" type="Button" parent="." unique_id=970694683]
+layout_mode = 0
+offset_right = 8.0
+offset_bottom = 8.0

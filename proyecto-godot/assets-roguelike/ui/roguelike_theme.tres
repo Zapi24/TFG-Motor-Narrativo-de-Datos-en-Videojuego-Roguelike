@@ -1,0 +1,7 @@
+[gd_resource type="Theme" format=3 uid="uid://bqqfauq1uxtif"]
+
+[ext_resource type="FontFile" uid="uid://duk8q0ukomram" path="res://assets/ui/fuente-textos.ttf" id="1_cywk3"]
+
+[resource]
+default_font = ExtResource("1_cywk3")
+default_font_size = 16

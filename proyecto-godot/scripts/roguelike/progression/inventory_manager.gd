@@ -267,7 +267,7 @@ func recalcular_bonos() -> void:
 			ItemData.TipoStat.DURACION_GLOBAL:
 				bonus_duracion = bonus_duracion + total
 
-	
+	# Guardamos totales para las armas (BaseWeapon filtra automáticamente las condicionales)
 	mult_danio_global = 1.0 + bonus_danio_pct
 	mult_cd_global = 1.0 - reduccion_cd
 	if mult_cd_global < suelo_cd:
@@ -300,6 +300,7 @@ func recalcular_bonos() -> void:
 func _aplicar_bonos_a_arma(arma: BaseWeapon) -> void:
 	if arma == null:
 		return
+		
 	arma.set_mult_danio_global(mult_danio_global)
 	arma.set_mult_cooldown_global(mult_cd_global)
 	arma.set_mult_area_global(mult_area_global)

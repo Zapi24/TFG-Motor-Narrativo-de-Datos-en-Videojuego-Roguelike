@@ -151,6 +151,5 @@ script = ExtResource("8_76v3x")
 contenedor_enemigos = NodePath("../../Entities/Enemies")
 sonido_golpe = ExtResource("9_ndl43")
 
-[node name="InventoryManager" type="Node" parent="Systems" unique_id=265705680 node_paths=PackedStringArray("jugador")]
+[node name="InventoryManager" type="Node" parent="Systems" unique_id=265705680]
 script = ExtResource("10_ndl43")
-jugador = NodePath("../../Entities/Player")

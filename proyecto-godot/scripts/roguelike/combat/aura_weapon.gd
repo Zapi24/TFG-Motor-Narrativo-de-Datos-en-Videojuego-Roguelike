@@ -55,13 +55,17 @@ func _ready() -> void:
 	_preparar_sonido_aura()
 	
 	if halo != null and halo.texture != null:
-		tamano_halo = float(halo.texture.get_width())
+		tamano_halo = halo.texture.get_width()
 		if tamano_halo < 1.0:
 			tamano_halo = 1.0
 			
 	if visual != null:
-		visual.scale = Vector2.ZERO
-		visual.visible = false
+			visual.scale = Vector2.ZERO
+			visual.visible = false
+			
+	if datos == null:
+		push_warning("AuraWeapon: falta asignar Datos en " + str(get_path()))
+		return
 	
 	_actualizar_radio()
 	activar_aura()
@@ -97,6 +101,7 @@ func _preparar_timers_ciclo() -> void:
 		cooldown_timer.stop()
 
 	tick_timer = Timer.new()
+	tick_timer.wait_time = maxf(0.1, intervalo_tick)
 	tick_timer.one_shot = false
 	tick_timer.timeout.connect(ejecutar_ataque)
 	add_child(tick_timer)

@@ -18,6 +18,7 @@ var bonus_area: float = 0.0
 var bonus_perforacion: int = 0
 var bonus_duracion: float = 0.0
 
+
 # Modificadores para los amuletos (son distintos a als mejoras propias del arma)
 var mult_danio_global: float = 1.0
 var mult_cooldown_global: float = 1.0
@@ -25,6 +26,7 @@ var mult_area_global: float = 1.0
 var mult_velocidad_proyectil_global: float = 1.0
 var bonus_cantidad_global: int = 0
 var bonus_duracion_global: float = 0.0
+
 
 func _ready() -> void:
 	# Creamos el reproductor en el bus de efectos de sonido
@@ -102,14 +104,24 @@ func get_area_final() -> float:
 		area_total = area_total * mult_area_global
 	return area_total
 
-func get_duracion_final() -> float:
-	var duracion_total: float = datos.duracion_base + bonus_duracion
-	if _usa_mejora(&"duracion"):
-		duracion_total = duracion_total + bonus_duracion_global
-	return duracion_total
+
 	
 func get_perforacion_final() -> int:
 	return datos.perforacion_base + bonus_perforacion
+	
+func get_duracion_final() -> float:
+	if datos == null:
+		return 0.0
+		
+	var total: float = datos.duracion_base + bonus_duracion
+	
+	if _usa_mejora(&"duracion"):
+		total = total + bonus_duracion_global
+	
+	if total < 0.0:
+		return 0.0
+	else:
+		return total
 	
 # Los distintos tipos de mejora que podemos aplicar al subir de nivel
 func aplicar_mejora(tipo_mejora: StringName) -> void:

@@ -53,7 +53,6 @@ wait_time = 0.3
 one_shot = true
 
 [node name="WeaponsContainer" type="Node2D" parent="." unique_id=1010292965]
-visible = false
 
 [node name="TargetedProjectileWeapon" parent="WeaponsContainer" unique_id=475214147 instance=ExtResource("4_krbrb")]
 datos = ExtResource("5_wmkdu")

@@ -1,0 +1,77 @@
+[gd_scene format=3 uid="uid://bn7rvv1vdbicv"]
+
+[ext_resource type="Script" uid="uid://ddavon8hh7muk" path="res://scripts/roguelike/ui/level_up_menu.gd" id="1_3eykt"]
+[ext_resource type="PackedScene" uid="uid://3wac1o7j7n2a" path="res://scenes/roguelike/ui/level_up_card.tscn" id="2_42sl8"]
+[ext_resource type="Theme" uid="uid://bqqfauq1uxtif" path="res://assets-roguelike/ui/roguelike_theme.tres" id="3_u6t4o"]
+
+[node name="LevelUpMenu" type="CanvasLayer" unique_id=572670789]
+process_mode = 3
+layer = 10
+visible = false
+script = ExtResource("1_3eykt")
+escena_carta = ExtResource("2_42sl8")
+
+[node name="Raiz" type="Control" parent="." unique_id=795162227]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+theme = ExtResource("3_u6t4o")
+
+[node name="Fondo" type="ColorRect" parent="Raiz" unique_id=507151603]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="TexturaFondo" type="TextureRect" parent="Raiz" unique_id=1168074621]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="BandaDiagonal" type="ColorRect" parent="Raiz" unique_id=759064081]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Retrato" type="TextureRect" parent="Raiz" unique_id=683400718]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Cabecera" type="Control" parent="Raiz" unique_id=424806143]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="BandaOscura" type="ColorRect" parent="Raiz/Cabecera" unique_id=625219705]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="SombraTitulo" type="Panel" parent="Raiz/Cabecera" unique_id=679028544]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="BandaTitulo" type="PanelContainer" parent="Raiz/Cabecera" unique_id=2062505481]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Titulo" type="Label" parent="Raiz/Cabecera/BandaTitulo" unique_id=417804552]
+layout_mode = 2
+
+[node name="NivelLabel" type="Label" parent="Raiz/Cabecera" unique_id=1097889201]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+
+[node name="ContenedorCartas" type="HBoxContainer" parent="Raiz" unique_id=59595250]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Controles" type="HBoxContainer" parent="Raiz" unique_id=45005969]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0

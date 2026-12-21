@@ -13,7 +13,7 @@ const COLOR_TEXTO_SUAVE: Color = Color(0.769, 0.804, 0.839, 0.72)
 const COLOR_OSCURO_TAB: Color = Color(0.047, 0.039, 0.071, 1.0)
 
 # Para configurar resoluciones y tamaños
-@export var tamano: Vector2 = Vector2(266.0, 396.0)
+@export var tamano: Vector2 = Vector2(320.0, 476.0)
 @export var elevacion_activa: float = -20.0
 @export var elevacion_inactiva: float = 4.0
 @export var escala_activa: float = 1.06
@@ -106,16 +106,16 @@ func _preparar_geometria() -> void:
 	solapa.rotation_degrees = -1.6
 
 	# Definimos el estilo del texto com posicion tamaño etc
-	txt_indice.position = Vector2(tamano.x - 62.0, 16.0)
-	txt_indice.size = Vector2(44.0, 28.0)
+	txt_indice.position = Vector2(tamano.x - 70.0, 16.0)
+	txt_indice.size = Vector2(50.0, 32.0)
 	txt_indice.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	txt_indice.add_theme_font_size_override("font_size", 18)
+	txt_indice.add_theme_font_size_override("font_size", 22)
 
-	contenido.position = Vector2(24.0, 48.0)
-	contenido.size = Vector2(tamano.x - 48.0, tamano.y - 70.0)
-	contenido.add_theme_constant_override("separation", 10)
+	contenido.position = Vector2(28.0, 56.0)
+	contenido.size = Vector2(tamano.x - 56.0, tamano.y - 82.0)
+	contenido.add_theme_constant_override("separation", 12)
 
-	emblema.custom_minimum_size = Vector2(0.0, 118.0)
+	emblema.custom_minimum_size = Vector2(0.0, 142.0)
 
 	icono_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icono_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -123,10 +123,10 @@ func _preparar_geometria() -> void:
 	# Para el titulo
 	txt_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	txt_titulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	txt_titulo.add_theme_font_size_override("font_size", 22)
+	txt_titulo.add_theme_font_size_override("font_size", 30)
 
 	txt_nivel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	txt_nivel.add_theme_font_size_override("font_size", 16)
+	txt_nivel.add_theme_font_size_override("font_size", 23)
 	
 	# Le metemos un espacio
 	separador.custom_minimum_size = Vector2(0.0, 1.0)
@@ -134,16 +134,16 @@ func _preparar_geometria() -> void:
 	# Para el texto explicando el efecto
 	txt_efecto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	txt_efecto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	txt_efecto.add_theme_font_size_override("font_size", 16)
+	txt_efecto.add_theme_font_size_override("font_size", 23)
 
 	# Para el texto de la descripción
 	txt_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	txt_desc.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	txt_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	txt_desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	txt_desc.add_theme_font_size_override("font_size", 13)
+	txt_desc.add_theme_font_size_override("font_size", 20)
 
-	txt_tipo.add_theme_font_size_override("font_size", 15)
+	txt_tipo.add_theme_font_size_override("font_size", 22)
 
 	lista = true # Para avisar en el _process d que ya puede animar la carta
 
@@ -152,19 +152,19 @@ func _centrar_emblema() -> void:
 	var centro: Vector2 = emblema.size * 0.5 # Obtenemos el punto central
 
 	#Obtenemos ambois rombos (cuadrados Panel girados 45º)
-	rombo_ext.size = Vector2(74.0, 74.0)
-	rombo_ext.pivot_offset = Vector2(37.0, 37.0)
-	rombo_ext.position = centro - Vector2(37.0, 37.0)
+	rombo_ext.size = Vector2(88.0, 88.0)
+	rombo_ext.pivot_offset = Vector2(44.0, 44.0)
+	rombo_ext.position = centro - Vector2(44.0, 44.0)
 	rombo_ext.rotation_degrees = 45.0
 
-	rombo_int.size = Vector2(54.0, 54.0)
-	rombo_int.pivot_offset = Vector2(27.0, 27.0)
-	rombo_int.position = centro - Vector2(27.0, 27.0)
+	rombo_int.size = Vector2(64.0, 64.0)
+	rombo_int.pivot_offset = Vector2(32.0, 32.0)
+	rombo_int.position = centro - Vector2(32.0, 32.0)
 	rombo_int.rotation_degrees = 45.0
 
 	# Lo centramos igual pero sin girarlo
-	icono_rect.size = Vector2(58.0, 58.0)
-	icono_rect.position = centro - Vector2(29.0, 29.0)
+	icono_rect.size = Vector2(70.0, 70.0)
+	icono_rect.position = centro - Vector2(35.0, 35.0)
 
 # Convertimos el nodo Button en detectable
 func _preparar_click() -> void:

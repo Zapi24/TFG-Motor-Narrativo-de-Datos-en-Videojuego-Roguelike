@@ -86,7 +86,6 @@ func _buscar_enemigo_mas_cercano() -> Node2D:
 	# Obtenemos la lista de enemigos total
 	var lista_enemigos: Array[Node] = get_tree().get_nodes_in_group("enemies")
 	var enemigo_mas_cercano: Node2D = null
-	var candidatos: Array[Dictionary] = [] 
 	
 	# Para calcular la distancia dentro del rango 
 	var distancia_minima: float = datos.rango_base * datos.rango_base

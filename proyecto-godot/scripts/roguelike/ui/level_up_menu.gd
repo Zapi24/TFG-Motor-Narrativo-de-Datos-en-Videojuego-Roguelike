@@ -11,10 +11,12 @@ const COLOR_BANDA_DIAG: Color = Color(0.118, 0.094, 0.173, 0.34)
 const COLOR_HUESO: Color = Color(0.902, 0.914, 0.937, 1.0)          
 const COLOR_OSCURO: Color = Color(0.047, 0.039, 0.071, 1.0)
 
+const CANTIDAD_SFX: int = 4 # Para controlar el número de efectos especiales distintos tenemos en el menú
+
+@export_group("Diseño")
 @export var escena_carta: PackedScene # Arrastra level_up_card.tscn
 @export var duracion_bloqueo: float = 0.22 # Evita pulsar por accidente al esquivar en combate
 @export var separacion_cartas: int = 45
-
 @export var textura_fondo: Texture2D # Textura sutil de grano / papel opcional
 
 @export_group("Audio")
@@ -38,15 +40,21 @@ const COLOR_OSCURO: Color = Color(0.047, 0.039, 0.071, 1.0)
 @onready var txt_nivel: Label = $Raiz/Cabecera/NivelLabel
 @onready var contenedor_cartas: HBoxContainer = $Raiz/ContenedorCartas
 
+# Para el estado y la lógica del menú
 var cartas: Array[LevelUpCard] = []
 var indice_sel: int = 1
 var abierto: bool = false
 var confirmando: bool = false
 var bloqueo_restante: float = 0.0
+
+# Animaciones
 var tween_entrada: Tween = null
 var tween_salida: Tween = null
 var tween_musica: Tween = null
-var sfx: AudioStreamPlayer = null
+
+# Para el audio en tiempo de ejecución
+var audios_sfx: Array[AudioStreamPlayer] = []
+var id_sfx: int = 0
 var musica: AudioStreamPlayer = null
 
 func _ready() -> void:
@@ -152,9 +160,15 @@ func _preparar_layout() -> void:
 	contenedor_cartas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	
 func _preparar_audio() -> void:
-	sfx.bus = &"EfectosSonido"
-	sfx.volume_db = volumen_sfx_db
-	add_child(sfx)
+	audios_sfx.clear()
+	
+	# Instanciamos cada sfx:
+	for i in range(CANTIDAD_SFX):
+		var rep : AudioStreamPlayer = AudioStreamPlayer.new()
+		rep.bus = &"EfectosSonido"
+		rep.volume_db = volumen_sfx_db
+		add_child(rep)
+		audios_sfx.append(rep)
 
 	musica.bus = &"MusicaFondo"
 	musica.volume_db = volumen_musica_db
@@ -162,12 +176,16 @@ func _preparar_audio() -> void:
 
 
 func _sonar(sonido: AudioStream, pitch: float = 1.0) -> void:
-	if sonido == null or sfx == null:
+	if sonido == null or audios_sfx.is_empty():
 		return
-	sfx.stream = sonido
-	sfx.volume_db = volumen_sfx_db
-	sfx.pitch_scale = pitch
-	sfx.play()
+		
+	var rep : AudioStreamPlayer = audios_sfx[id_sfx]
+	id_sfx = (id_sfx + 1) % audios_sfx.size() # Actualizamos el indice
+	
+	rep.stream = sonido
+	rep.volume_db = volumen_sfx_db
+	rep.pitch_scale = pitch
+	rep.play()
 
 
 func _iniciar_musica() -> void:

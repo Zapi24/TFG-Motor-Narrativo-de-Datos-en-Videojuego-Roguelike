@@ -33,11 +33,6 @@ layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Retrato" type="TextureRect" parent="Raiz" unique_id=683400718]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-
 [node name="Cabecera" type="Control" parent="Raiz" unique_id=424806143]
 anchors_preset = 0
 offset_right = 40.0
@@ -67,11 +62,6 @@ offset_right = 40.0
 offset_bottom = 23.0
 
 [node name="ContenedorCartas" type="HBoxContainer" parent="Raiz" unique_id=59595250]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-
-[node name="Controles" type="HBoxContainer" parent="Raiz" unique_id=45005969]
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0

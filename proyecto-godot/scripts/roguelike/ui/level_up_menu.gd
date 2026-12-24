@@ -152,11 +152,11 @@ func _preparar_layout() -> void:
 	contenedor_cartas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	
 func _preparar_audio() -> void:
-	sfx = AudioStreamPlayer.new()
+	sfx.bus = &"EfectosSonido"
 	sfx.volume_db = volumen_sfx_db
 	add_child(sfx)
 
-	musica = AudioStreamPlayer.new()
+	musica.bus = &"MusicaFondo"
 	musica.volume_db = volumen_musica_db
 	add_child(musica)
 

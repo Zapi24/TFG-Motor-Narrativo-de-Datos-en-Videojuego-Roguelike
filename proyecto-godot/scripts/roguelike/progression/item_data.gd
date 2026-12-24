@@ -16,7 +16,6 @@ enum TipoStat {
 	DURACION_GLOBAL             # valor_por_nivel: 0.5 = +0.5 s persistencia (condicional)
 }
 
-@export_group("Identidad")
 
 @export_group("Identidad")
 @export var id_objeto: StringName = &""

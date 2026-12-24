@@ -28,6 +28,7 @@ const COOLDOWN_CAMBIO_LADO: float = 0.6
 
 var vida_actual: float = 0.0
 var objetivo: Node2D = null
+var esta_muerto: bool = false
 
 # Para el rodeo de obstaculos
 var tiempo_rodeo_restante: float = 0.0

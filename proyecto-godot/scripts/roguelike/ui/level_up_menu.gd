@@ -304,7 +304,7 @@ func abrir(opciones: Array[Dictionary], nivel_actual: int) -> void:
 	_matar_tweens()
 	_limpiar_cartas()
 
-	txt_nivel.text = "NIVEL " + str(nivel_actual)
+	txt_nivel.text = "NIVEL " + str(nivel_actual) + " de Autoestima."
 	_actualizar_cabecera.call_deferred()
 
 	var total: int = opciones.size()

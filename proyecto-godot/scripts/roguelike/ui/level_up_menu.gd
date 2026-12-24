@@ -170,6 +170,7 @@ func _preparar_audio() -> void:
 		add_child(rep)
 		audios_sfx.append(rep)
 
+	musica = AudioStreamPlayer.new()
 	musica.bus = &"MusicaFondo"
 	musica.volume_db = volumen_musica_db
 	add_child(musica)

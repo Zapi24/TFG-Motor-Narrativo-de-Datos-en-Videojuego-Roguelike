@@ -28,7 +28,7 @@ const COOLDOWN_CAMBIO_LADO: float = 0.6
 
 var vida_actual: float = 0.0
 var objetivo: Node2D = null
-var esta_muerto: bool = false	
+var esta_muerto: bool = false
 
 # Para el rodeo de obstaculos
 var tiempo_rodeo_restante: float = 0.0
@@ -212,16 +212,26 @@ func _elegir_tangente_rodeo(normal: Vector2, obstaculo: Node2D,  direccion_jugad
 	return tangente_a * lado_desvio_defecto
 		
 func recibir_danio(cantidad: float) -> void:
+	if esta_muerto or cantidad <= 0.0:
+		return
+	
 	vida_actual = vida_actual - cantidad
 	recibio_danio.emit()
 	if vida_actual <= 0.0:
 		morir()
 
 func morir() -> void:
+	if esta_muerto:
+		return
+		
+		
 	ha_muerto.emit(global_position, experiencia_al_morir)
 	queue_free()
 		
 func aplicar_empuje(impulso: Vector2) -> void:
+	if esta_muerto:
+		return
+	
 	velocidad_empuje = velocidad_empuje + impulso
 	if velocidad_empuje.length() > 450.0:
 		velocidad_empuje = velocidad_empuje.limit_length(450.0)

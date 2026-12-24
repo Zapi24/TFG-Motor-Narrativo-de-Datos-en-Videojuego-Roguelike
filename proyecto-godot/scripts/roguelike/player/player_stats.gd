@@ -120,7 +120,18 @@ func _on_timer_invulnerabilidad_timeout() -> void:
 				break # Salimos del bucle para que no nos dañen 2 enemigos en el mismo frame
 
 func morir() -> void:
+	if esta_muerto:
+		return
+		
 	esta_muerto = true
+	
+	# Para cortar todas las animaciones
+	if tween_parpadeo != null and tween_parpadeo.is_running():
+		tween_parpadeo.kill()
+	# Para que no parpadee al morir
+	if sprite != null:
+		sprite.modulate.a = 1.0
+	
 	print("Protagonista muerto (señal ha_muerto emitida)")
 	ha_muerto.emit()
 	

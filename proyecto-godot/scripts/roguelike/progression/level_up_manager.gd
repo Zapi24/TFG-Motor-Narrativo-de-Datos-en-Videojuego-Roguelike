@@ -6,7 +6,7 @@ const COLOR_ARMA: Color = Color(0.549, 0.651, 0.757, 1.0)
 const COLOR_AMULETO: Color = Color(0.702, 0.588, 0.710, 1.0) 
 const COLOR_CURACION: Color = Color(0.910, 0.847, 0.659, 1.0)
 
-# Los distintos tipos de armass
+# Los distintos tipos de cartas que hay al subir de nivel
 const TIPO_ARMA_NUEVA: StringName = &"arma_nueva"
 const TIPO_ARMA_MEJORA: StringName = &"arma_mejora"
 const TIPO_AMULETO_NUEVO: StringName = &"amuleto_nuevo"

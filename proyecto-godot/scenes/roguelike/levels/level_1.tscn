@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://bsbot7njst6o7" path="res://scripts/roguelike/progression/drop_manager.gd" id="5_0mxiw"]
 [ext_resource type="AudioStream" uid="uid://bwy2m6m3t5giq" path="res://assets-roguelike/sounds/card-selection-confirm.ogg" id="5_16ymg"]
 [ext_resource type="PackedScene" uid="uid://bmqo7h3sqpah0" path="res://scenes/roguelike/entities/pickups/exp_orb.tscn" id="6_0l0vw"]
+[ext_resource type="AudioStream" uid="uid://1psys6b18luq" path="res://assets-roguelike/sounds/level-up-menu-song.ogg" id="6_w7x05"]
 [ext_resource type="Script" uid="uid://b5e8t54drj3ft" path="res://scripts/roguelike/progression/experiencie_manager.gd" id="7_76v3x"]
 [ext_resource type="Script" uid="uid://bb0dohyqlo8pc" path="res://scripts/roguelike/systems/hit_audio_manager.gd" id="8_76v3x"]
 [ext_resource type="AudioStream" uid="uid://cqsxbe4bmfwsw" path="res://assets-roguelike/sounds/hit-enemy.ogg" id="9_ndl43"]
@@ -30,6 +31,9 @@
 [ext_resource type="Resource" uid="uid://bx1443540c8d7" path="res://data/roguelike/items/reloj_atrasado.tres" id="24_eyhuj"]
 [ext_resource type="Resource" uid="uid://bnm7wo1cjvd8c" path="res://data/roguelike/items/sudadera.tres" id="25_08vg5"]
 [ext_resource type="Resource" uid="uid://dtimgat0u16ir" path="res://data/roguelike/items/zapatillas_desgastadas.tres" id="26_nprm2"]
+[ext_resource type="Script" uid="uid://4j46yha6wu8" path="res://scripts/roguelike/systems/run_state_manager.gd" id="31_w7x05"]
+[ext_resource type="AudioStream" uid="uid://7j1nmomnil3p" path="res://assets-roguelike/sounds/main-gameplay-song.ogg" id="32_o6rfa"]
+[ext_resource type="AudioStream" uid="uid://dwjw5r1xu1753" path="res://assets-roguelike/sounds/tension-sound.ogg" id="34_qd0ld"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a0x7h"]
 size = Vector2(128, 128)
@@ -181,12 +185,13 @@ sonido_golpe = ExtResource("9_ndl43")
 [node name="InventoryManager" type="Node" parent="Systems" unique_id=265705680]
 script = ExtResource("10_ndl43")
 
-[node name="LevelUpManager" type="Node" parent="Systems" unique_id=1213215581 node_paths=PackedStringArray("inventario", "experience_manager", "menu", "jugador")]
+[node name="LevelUpManager" type="Node" parent="Systems" unique_id=1213215581 node_paths=PackedStringArray("inventario", "experience_manager", "menu", "jugador", "run_state_manager")]
 script = ExtResource("12_1jmfl")
 inventario = NodePath("../InventoryManager")
 experience_manager = NodePath("../ExperiencieManager")
 menu = NodePath("../../LevelUpMenu")
 jugador = NodePath("../../Entities/Player")
+run_state_manager = NodePath("../RunStateManager")
 armas_del_nivel = Array[ExtResource("13_t36hh")]([ExtResource("14_5fpsg"), ExtResource("15_sw3t0")])
 amuletos_disponibles = Array[ExtResource("16_w7x05")]([ExtResource("17_is4lw"), ExtResource("18_16ymg"), ExtResource("19_o6rfa"), ExtResource("20_qd0ld"), ExtResource("21_jbr3r"), ExtResource("22_n52s0"), ExtResource("23_wpu3x"), ExtResource("24_eyhuj"), ExtResource("25_08vg5"), ExtResource("26_nprm2")])
 cartas_por_nivel = null
@@ -197,3 +202,15 @@ peso_mejora_arma = null
 peso_mejora_amuleto = null
 peso_nuevo_amuleto = null
 peso_nueva_arma = null
+
+[node name="RunStateManager" type="Node" parent="Systems" unique_id=2000601707 node_paths=PackedStringArray("player_stats", "experience_manager", "level_up_manager")]
+script = ExtResource("31_w7x05")
+player_stats = NodePath("../../Entities/Player/PlayerStats")
+experience_manager = NodePath("../ExperiencieManager")
+level_up_manager = NodePath("../LevelUpManager")
+duracion_partida = 15.0
+musica_partida = ExtResource("32_o6rfa")
+musica_level_up = ExtResource("6_w7x05")
+sonido_final = ExtResource("34_qd0ld")
+
+[editable path="Entities/Player"]

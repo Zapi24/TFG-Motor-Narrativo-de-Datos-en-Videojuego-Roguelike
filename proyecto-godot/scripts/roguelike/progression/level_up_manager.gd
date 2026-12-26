@@ -18,6 +18,7 @@ const TIPO_CURACION: StringName = &"curacion"
 @export var experience_manager: Node
 @export var menu: LevelUpMenu
 @export var jugador: CharacterBody2D 
+@export var run_state_manager: RunStateManager
 
 @export_group("Catálogos")
 @export var armas_del_nivel: Array[WeaponData] = []
@@ -60,6 +61,8 @@ func _resolver_referencias() -> void:
 		push_warning("LevelUpManager: falta asignar ExperienceManager en el Inspector.")
 	if menu == null:
 		push_warning("LevelUpManager: falta asignar LevelUpMenu en el Inspector.")
+	if run_state_manager == null:
+		push_warning("LevelUpManager: falta asignar RunStateManager en el Inspector.")
 		
 func _conectar_senales() -> void:
 	if experience_manager != null and experience_manager.has_signal("nivel_subido"):
@@ -69,17 +72,40 @@ func _conectar_senales() -> void:
 	if menu != null and menu.opcion_elegida.is_connected(_on_opcion_elegida) == false:
 		menu.opcion_elegida.connect(_on_opcion_elegida)
 		
+# Por si tiene que cancelar la subida de nivel cuando RunStateManager prioriza estados de DERROTA o VICTORIA (ocurren a la vez)
+func cancelar_por_fin_de_run() -> void:
+	niveles_pendientes.clear()
+	mostrando_menu = false
+	
+	if menu != null:
+		menu.cerrar_forzado()
+
  # Recibe la señal de nivel_subido (se dispara cada vez que el jugador sube de nivel) 
 func _on_nivel_subido(nuevo_nivel: int) -> void:
 	# Si el jugador ya esta muerto 
 	if stats != null and "esta_muerto" in stats and bool(stats.get("esta_muerto")) == true:
 		return
 
+	if run_state_manager == null:
+		push_error("LevelUpManager: no se puede abrir LEVEL_UP sin RunStateManager asignado.")
+		return
+
+	# Si ya está abierto el menú de subida de nivel, encolamos sin tocar pausa ni música
+	if mostrando_menu == true:
+		if run_state_manager.estado_actual != RunStateManager.Estado.LEVEL_UP:
+			return
+			
+		niveles_pendientes.append(nuevo_nivel)
+		return
+
+	# Pedimos permiso al manager antes de encolar o abrir cartas
+	if run_state_manager.solicitar_level_up() == false:
+		return
+		
 	# Añadimos el nivel a una colsa para gestionar si recogemos mucha experiencia de golpe y subimos varios niveles
 	niveles_pendientes.append(nuevo_nivel)
-
-	if mostrando_menu == false:
-		_procesar_siguiente_nivel()
+	_procesar_siguiente_nivel()
+	
 
 # Gestiona el flujo de abrir/cerrar el menu de subida de nibel
 func _procesar_siguiente_nivel() -> void:
@@ -87,22 +113,32 @@ func _procesar_siguiente_nivel() -> void:
 	if inventario == null or menu == null:
 		niveles_pendientes.clear() # Limpiamos la cola
 		mostrando_menu = false # Cierra el menu
-		get_tree().paused = false # Quita la pausa
+		
+		if menu != null:
+			menu.cerrar_forzado()
+		if run_state_manager != null:
+			run_state_manager.finalizar_level_up()
+			
 		return
 	
 	# Lo mismo pero si el jugador esta muerto
 	if stats != null and "esta_muerto" in stats and bool(stats.get("esta_muerto")) == true:
-		niveles_pendientes.clear() # Limpiamos la cola
-		menu.cerrar()
-		mostrando_menu = false # Cierra el menu
-		get_tree().paused = false # Quita la pausa
+		cancelar_por_fin_de_run()
 		return
-		
+	
+	# Por si el manager no esta en el estado correcto para el Level Up Menu
+	if run_state_manager != null and run_state_manager.estado_actual != RunStateManager.Estado.LEVEL_UP:
+		cancelar_por_fin_de_run()
+		return
+	
 	# Si la vida de niveles_pendientes esta vacia significa que ya hemos elegido todas las opciones
 	if niveles_pendientes.is_empty() == true:
 		menu.cerrar()
 		mostrando_menu = false
-		get_tree().paused = false
+		
+		if run_state_manager != null:
+			run_state_manager.finalizar_level_up()
+			
 		return
 
 	# Obtenemos el nivel actual y generamos las opciones de las cartas
@@ -115,8 +151,15 @@ func _procesar_siguiente_nivel() -> void:
 
 	# Mostramos el menu y pausamos el juego 
 	mostrando_menu = true 
-	get_tree().paused = true
-	menu.abrir(opciones, nivel_actual)
+	var abierto_ok: bool = menu.abrir(opciones,nivel_actual)
+	
+	if abierto_ok == false:
+		niveles_pendientes.clear()
+		mostrando_menu = false
+		menu.cerrar_forzado()
+		
+		if run_state_manager != null:
+			run_state_manager.finalizar_level_up()
 
 # Decide que cartas aparecen en pantalla  
 func _generar_opciones(nivel_actual: int) -> Array[Dictionary]:
@@ -381,6 +424,14 @@ func _crear_opcion_curacion() -> Dictionary:
 
 # Se ejecuta cuando se emite la señal de opcion_elegida
 func _on_opcion_elegida(opcion: Dictionary) -> void:
+	if run_state_manager != null and run_state_manager.estado_actual != RunStateManager.Estado.LEVEL_UP:
+		return
+
+	if stats != null and "esta_muerto" in stats and bool(stats.get("esta_muerto")) == true:
+		cancelar_por_fin_de_run()
+		return
+	
+	
 	var tipo: StringName = opcion.get("tipo", &"") as StringName
 
 	# Vemos que se ha elejido

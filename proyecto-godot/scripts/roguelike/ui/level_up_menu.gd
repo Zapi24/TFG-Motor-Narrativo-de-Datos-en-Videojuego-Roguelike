@@ -23,9 +23,7 @@ const CANTIDAD_SFX: int = 4 # Para controlar el número de efectos especiales di
 @export var sonido_apertura: AudioStream
 @export var sonido_hover: AudioStream
 @export var sonido_confirmar: AudioStream
-@export var musica_fondo: AudioStream
 @export_range(-40.0, 6.0, 0.5) var volumen_sfx_db: float = 0.0
-@export_range(-40.0, 6.0, 0.5) var volumen_musica_db: float = -6.0
 
 # Referencias a los nodos de la interfaz
 @onready var raiz: Control = $Raiz
@@ -50,12 +48,10 @@ var bloqueo_restante: float = 0.0
 # Animaciones
 var tween_entrada: Tween = null
 var tween_salida: Tween = null
-var tween_musica: Tween = null
 
 # Para el audio en tiempo de ejecución
 var audios_sfx: Array[AudioStreamPlayer] = []
 var id_sfx: int = 0
-var musica: AudioStreamPlayer = null
 
 func _ready() -> void:
 	# Para poner el modo en pausa, le decimos a Godot que este nodo si siga reciciendo datos de teclado y raton ejecutando el _process
@@ -72,8 +68,8 @@ func _preparar_layout() -> void:
 
 	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT) # Velo que tapa el combate
 	fondo.color = COLOR_VELO
-	fondo.mouse_filter = Control.MOUSE_FILTER_STOP # Para que los click fueras de la cartas no se detecten
-	
+	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE # Para que no bloquee clicks cuando esta oculto, se activa solo al abrir
+		
 	# Para las texturas opcionales, si no se añaden se ocultan automáticamente
 	tex_fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tex_fondo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -170,11 +166,6 @@ func _preparar_audio() -> void:
 		add_child(rep)
 		audios_sfx.append(rep)
 
-	musica = AudioStreamPlayer.new()
-	musica.bus = &"MusicaFondo"
-	musica.volume_db = volumen_musica_db
-	add_child(musica)
-
 
 func _sonar(sonido: AudioStream, pitch: float = 1.0) -> void:
 	if sonido == null or audios_sfx.is_empty():
@@ -188,47 +179,17 @@ func _sonar(sonido: AudioStream, pitch: float = 1.0) -> void:
 	rep.pitch_scale = pitch
 	rep.play()
 
+func _detener_sfx() -> void:
+	for rep in audios_sfx:
+		if rep != null:
+			rep.stop()
 
-func _iniciar_musica() -> void:
-	if musica_fondo == null or musica == null:
-		return
-
-	# Por si estuviese sonando algo de antes
-	if tween_musica != null and tween_musica.is_running():
-		tween_musica.kill()
-
-	if musica.stream != musica_fondo:
-		musica.stream = musica_fondo
-
-	# Le aplicamos la canción de fondo
-	if musica.playing == false:
-		musica.volume_db = -30.0 # Ajustamos su volumen
-		musica.play()
-
-	# Para que aparezca con un crossfade
-	tween_musica = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	tween_musica.tween_property(musica, "volume_db", volumen_musica_db, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-
-# Para detener kla canción de fondo
-func _detener_musica() -> void:
-	if musica == null or musica.playing == false:
-		return
-
-	if tween_musica != null and tween_musica.is_running():
-		tween_musica.kill() 
-
-	# La detenemos copn un crossfade
-	tween_musica = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	tween_musica.tween_property(musica, "volume_db", -40.0, 0.30).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween_musica.tween_callback(_finalizar_parada_musica) # La quitamos
-
-
-# Para quitar la cancion de fondo
-func _finalizar_parada_musica() -> void:
-	if abierto == false and musica != null:
-		musica.stop()
-
-
+func _liberar_foco_si_es_propio() -> void:
+	var enfocado: Control = get_viewport().gui_get_focus_owner()
+	if enfocado != null and (enfocado == raiz or raiz.is_ancestor_of(enfocado) == true):
+		enfocado.release_focus()
+		
+		
 # Para simular el efecto de negrita
 func _engrosar(lbl: Label, fuerza: float) -> void:
 	var fuente: Font = lbl.get_theme_font("font")
@@ -295,11 +256,11 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 # Es la función que abre el menu instanciando las cartas e iniciando la animación de entrada
-func abrir(opciones: Array[Dictionary], nivel_actual: int) -> void:
+func abrir(opciones: Array[Dictionary], nivel_actual: int) -> bool:
 	# Verifica que escena_carta este asignada en el inspector
 	if escena_carta == null:
 		push_warning("LevelUpMenu: falta asignar escena_carta en el Inspector.")
-		return
+		return false
 
 	_matar_tweens()
 	_limpiar_cartas()
@@ -310,7 +271,6 @@ func abrir(opciones: Array[Dictionary], nivel_actual: int) -> void:
 	var total: int = opciones.size()
 	
 	# Para cada una de las cartas
-	
 	for i in range(total):
 		# Instanciamos la carta
 		var instancia: Node = escena_carta.instantiate()
@@ -325,6 +285,15 @@ func abrir(opciones: Array[Dictionary], nivel_actual: int) -> void:
 		carta.carta_hover.connect(_on_carta_hover)
 		carta.carta_clicada.connect(_on_carta_clicada)
 		cartas.append(carta)
+		
+	if cartas.is_empty() == true:
+		abierto = false
+		confirmando = false
+		visible = false
+		
+		fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		
+		return false
 
 	if cartas.size() >= 3:
 		indice_sel = 1 # Seleccionamos la carta de en medio 
@@ -336,15 +305,17 @@ func abrir(opciones: Array[Dictionary], nivel_actual: int) -> void:
 	confirmando = false
 	
 	bloqueo_restante = duracion_bloqueo
+	fondo.mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = true
 
 	# Aplicamos la seleccion inicial de la carta del medio y lanzamos la animacion de entrada
 	_actualizar_seleccion(true)
 	_animar_entrada()
 	
-	# Para el efecto de sonido y la musica de fondo
+	# Para el efecto de sonido 
 	_sonar(sonido_apertura)
-	_iniciar_musica()
+	
+	return true
 
 # Reseteamos variables de estado y matamos todos los tweens
 func cerrar() -> void:
@@ -355,7 +326,22 @@ func cerrar() -> void:
 	bloqueo_restante = 0.0
 	visible = false
 	
-	_detener_musica()
+	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	
+	_limpiar_cartas()
+
+func cerrar_forzado() -> void:
+	_matar_tweens()
+	_detener_sfx()
+	_liberar_foco_si_es_propio()
+	
+	abierto = false
+	confirmando = false
+	bloqueo_restante = 0.0
+	visible = false
+	
+	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	
 	_limpiar_cartas()
 
 # Devuelve la inclinación en reposo de cada carta

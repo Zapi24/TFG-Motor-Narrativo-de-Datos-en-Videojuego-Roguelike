@@ -11,7 +11,6 @@
 [ext_resource type="Script" uid="uid://bsbot7njst6o7" path="res://scripts/roguelike/progression/drop_manager.gd" id="5_0mxiw"]
 [ext_resource type="AudioStream" uid="uid://bwy2m6m3t5giq" path="res://assets-roguelike/sounds/card-selection-confirm.ogg" id="5_16ymg"]
 [ext_resource type="PackedScene" uid="uid://bmqo7h3sqpah0" path="res://scenes/roguelike/entities/pickups/exp_orb.tscn" id="6_0l0vw"]
-[ext_resource type="AudioStream" uid="uid://1psys6b18luq" path="res://assets-roguelike/sounds/level-up-menu-song.ogg" id="6_w7x05"]
 [ext_resource type="Script" uid="uid://b5e8t54drj3ft" path="res://scripts/roguelike/progression/experiencie_manager.gd" id="7_76v3x"]
 [ext_resource type="Script" uid="uid://bb0dohyqlo8pc" path="res://scripts/roguelike/systems/hit_audio_manager.gd" id="8_76v3x"]
 [ext_resource type="AudioStream" uid="uid://cqsxbe4bmfwsw" path="res://assets-roguelike/sounds/hit-enemy.ogg" id="9_ndl43"]
@@ -42,9 +41,7 @@ textura_fondo = ExtResource("2_1jmfl")
 sonido_apertura = ExtResource("3_w7x05")
 sonido_hover = ExtResource("4_is4lw")
 sonido_confirmar = ExtResource("5_16ymg")
-musica_fondo = ExtResource("6_w7x05")
 volumen_sfx_db = -7.0
-volumen_musica_db = -3.5
 
 [node name="World" type="Node2D" parent="." unique_id=907414638]
 z_index = -10
@@ -192,3 +189,11 @@ menu = NodePath("../../LevelUpMenu")
 jugador = NodePath("../../Entities/Player")
 armas_del_nivel = Array[ExtResource("13_t36hh")]([ExtResource("14_5fpsg"), ExtResource("15_sw3t0")])
 amuletos_disponibles = Array[ExtResource("16_w7x05")]([ExtResource("17_is4lw"), ExtResource("18_16ymg"), ExtResource("19_o6rfa"), ExtResource("20_qd0ld"), ExtResource("21_jbr3r"), ExtResource("22_n52s0"), ExtResource("23_wpu3x"), ExtResource("24_eyhuj"), ExtResource("25_08vg5"), ExtResource("26_nprm2")])
+cartas_por_nivel = null
+nivel_minimo_nueva_arma = null
+umbral_curacion = null
+porcentaje_curacion = null
+peso_mejora_arma = null
+peso_mejora_amuleto = null
+peso_nuevo_amuleto = null
+peso_nueva_arma = null

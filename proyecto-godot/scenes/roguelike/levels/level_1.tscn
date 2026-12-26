@@ -32,7 +32,7 @@
 [ext_resource type="Resource" uid="uid://bnm7wo1cjvd8c" path="res://data/roguelike/items/sudadera.tres" id="25_08vg5"]
 [ext_resource type="Resource" uid="uid://dtimgat0u16ir" path="res://data/roguelike/items/zapatillas_desgastadas.tres" id="26_nprm2"]
 [ext_resource type="Script" uid="uid://4j46yha6wu8" path="res://scripts/roguelike/systems/run_state_manager.gd" id="31_w7x05"]
-[ext_resource type="AudioStream" uid="uid://7j1nmomnil3p" path="res://assets-roguelike/sounds/main-gameplay-song.ogg" id="32_o6rfa"]
+[ext_resource type="AudioStream" uid="uid://cf1ygc68uccwo" path="res://assets-roguelike/sounds/main-gameplay-song2.ogg" id="32_o6rfa"]
 [ext_resource type="AudioStream" uid="uid://dwjw5r1xu1753" path="res://assets-roguelike/sounds/tension-sound.ogg" id="34_qd0ld"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a0x7h"]
@@ -208,9 +208,9 @@ script = ExtResource("31_w7x05")
 player_stats = NodePath("../../Entities/Player/PlayerStats")
 experience_manager = NodePath("../ExperiencieManager")
 level_up_manager = NodePath("../LevelUpManager")
-duracion_partida = 15.0
 musica_partida = ExtResource("32_o6rfa")
 musica_level_up = ExtResource("6_w7x05")
 sonido_final = ExtResource("34_qd0ld")
+volumen_musica_db = -5.0
 
 [editable path="Entities/Player"]

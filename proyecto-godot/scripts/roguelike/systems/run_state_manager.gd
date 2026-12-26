@@ -43,6 +43,8 @@ const VOLUMEN_SILENCIO_DB: float = -45.0  # Decibelios para mutear
 @export_range(0.05, 2.0, 0.05) var duracion_fade: float = 0.30
 @export_range(0.5, 4.0, 0.1) var duracion_frenado_final: float = 3.0
 
+@export_range(-30.0, 0.0, 0.5) var atenuacion_level_up_db: float = -14.0
+
 # Variables para gestionar el estado interno (publicas)
 var estado_actual: Estado = Estado.JUGANDO
 var tiempo_restante: float = 0.0 # Calcula la cuenta atrás del HUD (10:00 -> 00:00) solo baja mientras el estado sea JUGANDO
@@ -55,10 +57,9 @@ var secuencia_victoria_en_curso: bool = false # Es un estado puente entre el jue
 var _ultimo_segundo_emitido: int = -1 # Hace referencia al ultimo segundo que se ha emitido al hud (se emite un por segundo, no 60 por cada frame)
 var _cambiando_escena: bool = false # Para gestionar cuando se esta cambiando de pantalla
 # Para la gestión de la música y sonidos
-var _reproductor_a: AudioStreamPlayer = null # Dos reproductores para que cuando uno baje se pueda subir el otro (crossfade)
+var _reproductor_a: AudioStreamPlayer = null # Dos reproductores uno para la cancion de fondo y otro para la de level up
 var _reproductor_b: AudioStreamPlayer = null
 var _reproductor_sfx: AudioStreamPlayer = null # Para el sonido estruendoso final
-var _reproductor_activo: AudioStreamPlayer = null # Puntero para saber si el rep a o el b es el activo
 var _tween_musica: Tween = null
 var _tween_pitch: Tween = null #
 
@@ -127,6 +128,7 @@ func _on_tiempo_agotado() -> void:
 	if estado_actual != Estado.JUGANDO or secuencia_victoria_en_curso:
 		return
 		
+		
 	tiempo_agotado.emit() # Avisamos que nos hemos quedado sin tiempo
 	
 	# Gestiones para la musica:
@@ -145,6 +147,7 @@ func _cambiar_estado(nuevo_estado: Estado, pausar_arbol: bool) -> void:
 	estado_actual = nuevo_estado # Reestablecemos al variable de estado_actual con el nuevo
 	get_tree().paused = pausar_arbol # Pausamos o despausamos el arbol según fuese necesario
 	estado_cambiado.emit(anterior, nuevo_estado)
+	
 
 # --- Definimos las funciones para las transiciones entre estados de LEVEL_UP y JUGANDO ---
 
@@ -164,7 +167,7 @@ func solicitar_level_up() -> bool:
 	_cambiar_estado(Estado.LEVEL_UP, true) # Cambiamos el estado para abrir el menu LEVEL_UP
 	
 	# Gestiones para la musica:
-	_cambiar_musica(musica_level_up, volumen_musica_db, true)
+	_superponer_musica_level_up(true)
 	
 	return true
 	
@@ -179,7 +182,7 @@ func finalizar_level_up() -> void:
 	_cambiar_estado(Estado.JUGANDO, false) # Volvemos a la pantalla de jugando
 	
 	# Gestiones para la musica:
-	reproducir_musica_partida()
+	_superponer_musica_level_up(false)
 
 # Función que pide para abrir el menú de pausa mientras estamos jugando
 func pausar() -> bool:
@@ -349,7 +352,6 @@ func _limpiar_antes_de_salir() -> void:
 		_reproductor_sfx.stream_paused = false
 		_reproductor_sfx.stop()
 		
-	_reproductor_activo = null # Ya no hay ningun reproductor activo
 	
 	get_tree().paused = false
 	
@@ -391,6 +393,8 @@ func _crear_reproductor(nombre: String, bus: StringName) -> AudioStreamPlayer:
 func reproducir_musica_partida() -> void:
 	if estado_actual != Estado.JUGANDO or secuencia_victoria_en_curso:
 		return
+	if musica_partida == null or _reproductor_a == null:
+		return
 
 	var pitch_objetivo: float = 1.0
 	
@@ -398,52 +402,40 @@ func reproducir_musica_partida() -> void:
 	if tiempo_finalizado:
 		pitch_objetivo = pitch_boss
 
-	_cambiar_musica(musica_partida, volumen_musica_db, false, pitch_objetivo)
+	_reproductor_a.stream = musica_partida
+	_reproductor_a.volume_db = volumen_musica_db
+	_reproductor_a.pitch_scale = pitch_objetivo
+	_reproductor_a.play()
 
 # Se llama desde _on_tiempo_agotado(), no cambia de cancion solo la acelera con el pitch subido
 func acelerar_musica_boss() -> void:
-	if _reproductor_activo == null or _reproductor_activo.stream != musica_partida:
+	if _reproductor_a == null or _reproductor_a.stream != musica_partida:
 		return
 		
 	_matar_tween_pitch() # Matamos si hubiese algun tween estorbando
 	_tween_pitch = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS) 
-	_tween_pitch.tween_property(_reproductor_activo, "pitch_scale", pitch_boss, duracion_fade * 2.0)
+	_tween_pitch.tween_property(_reproductor_a, "pitch_scale", pitch_boss, duracion_fade * 2.0)
 
 # Se llama al morir o al ganar, coge la musica que este sonando, le baja el pitch y el sonido progresivamente hasta el silencio
 func frenar_musica_con_golpe() -> void:
 	_matar_tween_musica() # Matamos si hubiese algun tween estorbando
 	_matar_tween_pitch()
 
-	if _reproductor_activo == null:
-		if _reproductor_a != null: 
-			_reproductor_a.stream_paused = false
-			_reproductor_a.stop()
-			
-		if _reproductor_b != null: 
-			_reproductor_b.stream_paused = false
-			_reproductor_b.stop()
+	if _reproductor_b != null:
+		_reproductor_b.stream_paused = false
+		_reproductor_b.stop()
+
+	if _reproductor_a == null or not _reproductor_a.playing:
 		_reproducir_sonido_final()
 		return
-		
-	var rep: AudioStreamPlayer = _reproductor_activo
-	_reproductor_activo = null
-	
-	var otro: AudioStreamPlayer = _reproductor_a
-	if rep == _reproductor_a:
-		otro = _reproductor_b
-	if otro != null:
-		otro.stream_paused = false
-		otro.stop()
 
 	_tween_musica = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel(true)
-	
-	_tween_musica.tween_property(rep, "pitch_scale", 0.1, duracion_frenado_final)
-	_tween_musica.tween_property(rep, "volume_db", VOLUMEN_SILENCIO_DB, duracion_frenado_final)
-	
+	_tween_musica.tween_property(_reproductor_a, "pitch_scale", 0.1, duracion_frenado_final)
+	_tween_musica.tween_property(_reproductor_a, "volume_db", VOLUMEN_SILENCIO_DB, duracion_frenado_final)
 	_tween_musica.chain().tween_callback(func():
-		rep.stop()
-		rep.pitch_scale = 1.0
-		_reproducir_sonido_final() # Al final de la animación ejecutamos un sonido final
+		_reproductor_a.stop()
+		_reproductor_a.pitch_scale = 1.0
+		_reproducir_sonido_final() # Al final de la animación suena un sonido final
 	)
 
 # Para reproducir el sonido final
@@ -457,71 +449,54 @@ func _reproducir_sonido_final() -> void:
 
 # Sube o baja el volumen según el parámetro, se usa en pausar() o en reanudar() para subir o bajar el volumen
 func _atenuar_musica_activa(offset_db: float) -> void:
-	if _reproductor_activo == null:
+	if _reproductor_b != null and _reproductor_b.playing:
+		_reproductor_b.stop()
+	
+	if _reproductor_a == null:
 		return
 		
 	_matar_tween_musica() # Matamos si hubiese algun tween estorbando
 	
 	_tween_musica = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	_tween_musica.tween_property(_reproductor_activo, "volume_db", volumen_musica_db + offset_db, duracion_fade)
+	_tween_musica.tween_property(_reproductor_a, "volume_db", volumen_musica_db + offset_db, duracion_fade)
 
-# Para ejecutar un crossfade entre la canción antigua y nueva, se ejecuta al entrar en Level_up_menu
-func _cambiar_musica(nueva_pista: AudioStream, volumen_db: float, pausar_saliente: bool, pitch_objetivo: float = 1.0) -> void:
+# Para mantener la musica de la partida sonando debajo de la musica del level up menu
+func _superponer_musica_level_up(activar: bool) -> void:
 	_matar_tween_musica()
-	_matar_tween_pitch()
 
-	# Si ya está sonando esta misma canción, no la reiniciamos
-	if nueva_pista != null and _reproductor_activo != null and _reproductor_activo.stream == nueva_pista and _reproductor_activo.playing and not _reproductor_activo.stream_paused:
+	if _reproductor_a == null or _reproductor_b == null:
 		return
-
-	var saliente: AudioStreamPlayer = _reproductor_activo
-	var entrante: AudioStreamPlayer = _reproductor_a
-	if saliente == _reproductor_a:
-		entrante = _reproductor_b
-		
-	if nueva_pista != null and saliente == null:
-		if _reproductor_a != null and _reproductor_a.stream == nueva_pista and (_reproductor_a.playing or _reproductor_a.stream_paused):
-			entrante = _reproductor_a
-		elif _reproductor_b != null and _reproductor_b.stream == nueva_pista and (_reproductor_b.playing or _reproductor_b.stream_paused):
-			entrante = _reproductor_b
-
-	if nueva_pista == null:
-		_reproductor_activo = null
-		if saliente != null:
-			_tween_musica = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-			_tween_musica.tween_property(saliente, "volume_db", VOLUMEN_SILENCIO_DB, duracion_fade)
-			_tween_musica.tween_callback(_finalizar_pista.bind(saliente, pausar_saliente))
+	if activar and not _reproductor_a.playing and musica_level_up == null:
 		return
-
-	var reanudando: bool = entrante.stream == nueva_pista and (entrante.stream_paused or entrante.playing)
-	if reanudando:
-		entrante.stream_paused = false
-	else:
-		entrante.stop()
-		entrante.stream = nueva_pista
-		entrante.play()
-
-	entrante.pitch_scale = pitch_objetivo
-	if not reanudando: 
-		entrante.volume_db = VOLUMEN_SILENCIO_DB
-	_reproductor_activo = entrante
+	if not activar and not _reproductor_a.playing and not _reproductor_b.playing:
+		return
 
 	_tween_musica = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel(true)
-	_tween_musica.tween_property(entrante, "volume_db", volumen_db, duracion_fade)
 
-	if saliente != null and saliente != entrante and (saliente.playing or saliente.stream_paused):
-		_tween_musica.tween_property(saliente, "volume_db", VOLUMEN_SILENCIO_DB, duracion_fade)
-		_tween_musica.chain().tween_callback(_finalizar_pista.bind(saliente, pausar_saliente))
+	if activar:
+		# Bajamos la cancion principal pero no la pausamos, la ponemos en el reproductor a
+		if _reproductor_a.playing:
+			_tween_musica.tween_property(_reproductor_a, "volume_db", volumen_musica_db + atenuacion_level_up_db, duracion_fade)
 
-# Se ejecuta cuando el fade-out de la cancion h allegado al silencio
-func _finalizar_pista(reproductor: AudioStreamPlayer, pausar: bool) -> void:
-	if not is_instance_valid(reproductor) or reproductor == _reproductor_activo:
-		return
-		
-	if pausar:
-		reproductor.stream_paused = true
+		# Arrancamos la del level uo menu en el reproductor B
+		if musica_level_up != null:
+			_reproductor_b.stream = musica_level_up
+			_reproductor_b.volume_db = VOLUMEN_SILENCIO_DB
+			_reproductor_b.pitch_scale = 1.0
+			_reproductor_b.play()
+			_tween_musica.tween_property(_reproductor_b, "volume_db", volumen_musica_db, duracion_fade)
 	else:
-		reproductor.stop()
+		# Devuelve la canción principal a su volumen normal
+		if _reproductor_a.playing:
+			_tween_musica.tween_property(_reproductor_a, "volume_db", volumen_musica_db, duracion_fade)
+
+		# Baja y detiene la de level up
+		if _reproductor_b.playing:
+			_tween_musica.tween_property(_reproductor_b, "volume_db", VOLUMEN_SILENCIO_DB, duracion_fade)
+			_tween_musica.chain().tween_callback(func():
+				if estado_actual != Estado.LEVEL_UP and is_instance_valid(_reproductor_b):
+					_reproductor_b.stop()
+			)
 
 # Cancela cualquier animación de volumen o pitch que estuviera a medias
 func _matar_tween_musica() -> void:

@@ -60,6 +60,7 @@ var _reproductor_b: AudioStreamPlayer = null
 var _reproductor_sfx: AudioStreamPlayer = null # Para el sonido estruendoso final
 var _reproductor_activo: AudioStreamPlayer = null # Puntero para saber si el rep a o el b es el activo
 var _tween_musica: Tween = null
+var _tween_pitch: Tween = null #
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -114,7 +115,10 @@ func _process(delta: float) -> void:
 	# Se ejecuta una vez cuando el tiempo llega a 0
 	if tiempo_restante <= 0.0:
 		tiempo_finalizado = true
-		tiempo_actualizado.emit(0.0)
+		
+		if _ultimo_segundo_emitido != 0: 
+			_ultimo_segundo_emitido = 0
+			tiempo_actualizado.emit(0.0)
 		_on_tiempo_agotado()
 
 
@@ -330,6 +334,7 @@ func salir_a_escena(ruta: String) -> bool:
 func _limpiar_antes_de_salir() -> void:
 	
 	_matar_tween_musica()
+	_matar_tween_pitch()
 	
 	# Cerramos cada reproductor
 	if _reproductor_a != null: 
@@ -400,21 +405,35 @@ func acelerar_musica_boss() -> void:
 	if _reproductor_activo == null or _reproductor_activo.stream != musica_partida:
 		return
 		
-	_matar_tween_musica() # Matamos si hubiese algun tween estorbando
-	
+	_matar_tween_pitch() # Matamos si hubiese algun tween estorbando
 	_tween_musica = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_tween_musica.tween_property(_reproductor_activo, "pitch_scale", pitch_boss, duracion_fade * 2.0)
 
 # Se llama al morir o al ganar, coge la musica que este sonando, le baja el pitch y el sonido progresivamente hasta el silencio
 func frenar_musica_con_golpe() -> void:
 	_matar_tween_musica() # Matamos si hubiese algun tween estorbando
+	_matar_tween_pitch()
 
 	if _reproductor_activo == null:
+		if _reproductor_a != null: 
+			_reproductor_a.stream_paused = false
+			_reproductor_a.stop()
+			
+		if _reproductor_b != null: 
+			_reproductor_b.stream_paused = false
+			_reproductor_b.stop()
 		_reproducir_sonido_final()
 		return
-
+		
 	var rep: AudioStreamPlayer = _reproductor_activo
 	_reproductor_activo = null
+	
+	var otro: AudioStreamPlayer = _reproductor_a
+	if rep == _reproductor_a:
+		otro = _reproductor_b
+	if otro != null:
+		otro.stream_paused = false
+		otro.stop()
 
 	_tween_musica = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel(true)
 	
@@ -458,6 +477,12 @@ func _cambiar_musica(nueva_pista: AudioStream, volumen_db: float, pausar_salient
 	var entrante: AudioStreamPlayer = _reproductor_a
 	if saliente == _reproductor_a:
 		entrante = _reproductor_b
+		
+	if nueva_pista != null and saliente == null:
+		if _reproductor_a != null and _reproductor_a.stream == nueva_pista and (_reproductor_a.playing or _reproductor_a.stream_paused):
+			entrante = _reproductor_a
+		elif _reproductor_b != null and _reproductor_b.stream == nueva_pista and (_reproductor_b.playing or _reproductor_b.stream_paused):
+			entrante = _reproductor_b
 
 	if nueva_pista == null:
 		_reproductor_activo = null
@@ -467,8 +492,8 @@ func _cambiar_musica(nueva_pista: AudioStream, volumen_db: float, pausar_salient
 			_tween_musica.tween_callback(_finalizar_pista.bind(saliente, pausar_saliente))
 		return
 
-	# Si la canción entrante estaba pausada (ej. partida al volver de cartas), la reanudamos
-	if entrante.stream == nueva_pista and entrante.stream_paused:
+	var reanudando: bool = entrante.stream == nueva_pista and (entrante.stream_paused or entrante.playing)
+	if reanudando:
 		entrante.stream_paused = false
 	else:
 		entrante.stop()
@@ -476,7 +501,8 @@ func _cambiar_musica(nueva_pista: AudioStream, volumen_db: float, pausar_salient
 		entrante.play()
 
 	entrante.pitch_scale = pitch_objetivo
-	entrante.volume_db = VOLUMEN_SILENCIO_DB
+	if not reanudando: 
+		entrante.volume_db = VOLUMEN_SILENCIO_DB
 	_reproductor_activo = entrante
 
 	_tween_musica = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel(true)
@@ -502,4 +528,9 @@ func _matar_tween_musica() -> void:
 		_tween_musica.kill()
 		
 	_tween_musica = null
+	
+func _matar_tween_pitch() -> void:
+	if _tween_pitch != null and _tween_pitch.is_running():
+		_tween_pitch.kill()
+	_tween_pitch = null
 # -------------------------------------------------------------------------------------

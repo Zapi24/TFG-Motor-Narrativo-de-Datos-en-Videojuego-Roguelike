@@ -406,8 +406,8 @@ func acelerar_musica_boss() -> void:
 		return
 		
 	_matar_tween_pitch() # Matamos si hubiese algun tween estorbando
-	_tween_musica = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	_tween_musica.tween_property(_reproductor_activo, "pitch_scale", pitch_boss, duracion_fade * 2.0)
+	_tween_pitch = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS) 
+	_tween_pitch.tween_property(_reproductor_activo, "pitch_scale", pitch_boss, duracion_fade * 2.0)
 
 # Se llama al morir o al ganar, coge la musica que este sonando, le baja el pitch y el sonido progresivamente hasta el silencio
 func frenar_musica_con_golpe() -> void:
@@ -468,6 +468,7 @@ func _atenuar_musica_activa(offset_db: float) -> void:
 # Para ejecutar un crossfade entre la canción antigua y nueva, se ejecuta al entrar en Level_up_menu
 func _cambiar_musica(nueva_pista: AudioStream, volumen_db: float, pausar_saliente: bool, pitch_objetivo: float = 1.0) -> void:
 	_matar_tween_musica()
+	_matar_tween_pitch()
 
 	# Si ya está sonando esta misma canción, no la reiniciamos
 	if nueva_pista != null and _reproductor_activo != null and _reproductor_activo.stream == nueva_pista and _reproductor_activo.playing and not _reproductor_activo.stream_paused:

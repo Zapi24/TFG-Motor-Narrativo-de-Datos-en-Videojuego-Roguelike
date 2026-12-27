@@ -26,7 +26,6 @@ enum TramoVida {
 @export var color_critica: Color = Color("c26a6a") # Relleno con vida intermedia
 @export var color_fondo: Color = Color(0.047, 0.039, 0.071, 0.88) # El fondo de la barra 
 @export var color_borde: Color = Color("16131f") # EL color del contorno/borde
-@export var color_sombra: Color = Color(0.020, 0.012, 0.031, 0.86) # Para la sombra
 @export var color_rastro_danio: Color = Color(0.95, 0.88, 0.88, 0.78) # Para el contorno que va dejando al recibir daño
 
 # Definimos las variables privadas de la clase:
@@ -64,17 +63,17 @@ func _ready() -> void:
 	
 	_color_actual = color_saludable
 
-	# Configuramos los estilos de los rectangulos
+	# Configuramos los estilos de los rectangulos con bordes redondeados
 	_estilo_borde = StyleBoxFlat.new()
 	_estilo_borde.bg_color = color_borde
 	_estilo_borde.set_corner_radius_all(3)
 
 	_estilo_fondo = StyleBoxFlat.new()
 	_estilo_fondo.bg_color = color_fondo
-	_estilo_fondo.set_corner_radius_all(1)
+	_estilo_fondo.set_corner_radius_all(2)
 
 	_estilo_relleno = StyleBoxFlat.new()
-	_estilo_relleno.set_corner_radius_all(1)
+	_estilo_relleno.set_corner_radius_all(2)
 
 	# Por si no hemos asignado el player_stats
 	if player_stats == null and get_parent() != null:
@@ -99,28 +98,26 @@ func _draw() -> void:
 	
 	# Para el rastro del daño
 	if _ratio_rastro > _ratio_actual:
-		var ancho_rastro: float = rect_int.size.x * clampf(_ratio_rastro, 0.0, 1.0)
+		var ancho_rastro: float = rect_int.size.x * _ratio_rastro
 
 		_estilo_relleno.bg_color = color_rastro_danio
 		draw_style_box(_estilo_relleno, Rect2(rect_int.position, Vector2(ancho_rastro, rect_int.size.y)))
 
-		
 	# Le metemos el relleno del color actual
 	if _ratio_actual > 0.0:
-		var ancho: float = rect_int.size.x * clampf(_ratio_actual, 0.0, 1.0)
-
+		var ancho: float = rect_int.size.x * _ratio_actual
+		
 		_estilo_relleno.bg_color = _color_actual
 		draw_style_box(_estilo_relleno, Rect2(rect_int.position, Vector2(ancho, rect_int.size.y)))
-			
-	# Le metemos el falsh cuando recuperamos la vida
-	if _flash_curacion > 0.01:
-		var ancho: float = rect_int.size.x * clampf(_ratio_actual, 0.0, 1.0)
+		
+		# Le metemos el falsh cuando recuperamos la vida
+		if _flash_curacion > 0.01:
+			_estilo_relleno.bg_color = Color(1.0, 0.98, 0.92, _flash_curacion)
+			draw_style_box(_estilo_relleno, Rect2(rect_int.position, Vector2(ancho, rect_int.size.y)))	
 
-		_estilo_relleno.bg_color = Color(1.0, 0.98, 0.92, _flash_curacion)
-		draw_style_box(_estilo_relleno, Rect2(rect_int.position, Vector2(ancho, rect_int.size.y)))
 
 func _exit_tree() -> void:
-	# Para detener las animaciones cuando eliminamos el nodo
+	# Para detener las animaciones cuando eliminamos el nodo (para los 4 tween)
 	if _tween_rastro != null:
 		_tween_rastro.kill()
 
@@ -154,14 +151,15 @@ func _on_vida_cambiada(vida_actual: float, vida_maxima: float) -> void:
 
 # Le aplica el nuevo cambio de vida
 func _aplicar_vida(vida_actual: float, vida_maxima: float, animar: bool) -> void:
-	var nuevo_ratio: float = clampf(vida_actual / maxf(1.0, vida_maxima), 0.0, 1.0)
-	var ratio_anterior: float = _ratio_actual
+	var nuevo_ratio: float = clampf(vida_actual / maxf(1.0, vida_maxima), 0.0, 1.0) # Calculamos el nuevo % de vida
+	var ratio_anterior: float = _ratio_actual # Para saber si hemos subido o bajado de vida
 
-	_ratio_actual = nuevo_ratio # Calculamos cual es el nuevo porcentaje de vida
+	_ratio_actual = nuevo_ratio # Le metemos el nuevo porcentaje de vida
 
-	var nuevo_tramo: TramoVida = _obtener_tramo(nuevo_ratio)
-	var color_objetivo: Color = _color_para_tramo(nuevo_tramo)
-
+	var nuevo_tramo: TramoVida = _obtener_tramo(nuevo_ratio) # Vemos en que tramo de vida estamos
+	var color_objetivo: Color = _color_para_tramo(nuevo_tramo) # De que color es ese nuevo tramo
+	
+	# POr si es la primera vez hay que inicializar
 	if not animar:
 		_inicializado = true
 		_ratio_rastro = nuevo_ratio
@@ -170,7 +168,7 @@ func _aplicar_vida(vida_actual: float, vida_maxima: float, animar: bool) -> void
 		queue_redraw()
 		return
 
-	# Transicion de color cuando cambia el estado de vida
+	# Transicion del color cuando cambia el estado de vida
 	if nuevo_tramo != _tramo_actual:
 		_tramo_actual = nuevo_tramo
 
@@ -189,7 +187,7 @@ func _aplicar_vida(vida_actual: float, vida_maxima: float, animar: bool) -> void
 		_tween_rastro.tween_interval(0.10)
 		_tween_rastro.tween_method(_actualizar_rastro,_ratio_rastro,nuevo_ratio,0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
-		_lanzar_micro_shake() # Lnazamos el brillo
+		_lanzar_micro_shake() # Le metemos una pequeña sacudida lateral 
 
 	# Hemos recuperado vida
 	else:
@@ -199,7 +197,7 @@ func _aplicar_vida(vida_actual: float, vida_maxima: float, animar: bool) -> void
 		_ratio_rastro = nuevo_ratio
 
 		if (nuevo_ratio - ratio_anterior) >= 0.10:
-			_lanzar_flash_curacion()
+			_lanzar_flash_curacion() # Lanzamos el brillo
 
 	queue_redraw()
 
@@ -221,7 +219,6 @@ func _color_para_tramo(tramo: TramoVida) -> Color:
 
 		TramoVida.REDUCIDA:
 			return color_reducida
-
 		_:
 			return color_critica
 

@@ -204,6 +204,7 @@ polygon = PackedVector2Array(0, 250, 414, 250, 180, 110)
 
 [node name="Faceta3" type="Polygon2D" parent="Raiz/ZonaEquipo/MallaGeometrica" unique_id=56015107]
 color = Color(0.0627451, 0.047058824, 0.12156863, 0.3529412)
+polygon = PackedVector2Array(0, 140, 220, 250, 0, 20)
 
 [node name="Linea1" type="Line2D" parent="Raiz/ZonaEquipo/MallaGeometrica" unique_id=1474470541]
 points = PackedVector2Array(0, 60, 280, 250)
@@ -252,3 +253,49 @@ layout_mode = 2
 
 [node name="SlotAmuleto4" parent="Raiz/ZonaEquipo/FilasSlots/FilasAmuletos" unique_id=699357158 instance=ExtResource("5_tup35")]
 layout_mode = 2
+
+[node name="SecuenciaFinalLayer" type="CanvasLayer" parent="." unique_id=566234791]
+process_mode = 3
+layer = 15
+
+[node name="OverlayFinal" type="ColorRect" parent="SecuenciaFinalLayer" unique_id=1703373631]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.019607844, 0.011764706, 0.03137255, 0)
+
+[node name="RelojWidget" type="Control" parent="SecuenciaFinalLayer" unique_id=491946945]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 114.0
+offset_bottom = 38.0
+pivot_offset = Vector2(57, 19)
+mouse_filter = 2
+theme = ExtResource("4_cwdov")
+
+[node name="CeloFondo" type="Polygon2D" parent="SecuenciaFinalLayer/RelojWidget" unique_id=598971466]
+rotation = -0.034906585
+color = Color(0.16470589, 0.11372549, 0.23921569, 0.6509804)
+polygon = PackedVector2Array(0, 4, 114, 4, 107, 19, 114, 34, 0, 34, 7, 19)
+
+[node name="TiempoLabel" type="Label" parent="SecuenciaFinalLayer/RelojWidget" unique_id=400838618]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -3.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.9019608, 0.9137255, 0.9372549, 1)
+theme_override_colors/font_shadow_color = Color(0.019607844, 0.011764706, 0.03137255, 0.85490197)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 22
+text = "05:00"
+horizontal_alignment = 1
+vertical_alignment = 1

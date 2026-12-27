@@ -1,8 +1,10 @@
 [gd_scene format=3 uid="uid://csk26b4wga3gd"]
 
-[ext_resource type="Shader" uid="uid://cs6mqf3qduuy5" path="res://scripts/roguelike/ui/critical_vignette_blur.gdshader" id="1_3anxa"]
+[ext_resource type="Shader" uid="uid://cs6mqf3qduuy5" path="res://assets-roguelike/ui/critical_vignette_blur.gdshader" id="1_3anxa"]
+[ext_resource type="Script" uid="uid://c06qtclx3gw11" path="res://scripts/roguelike/ui/critical_health_fx.gd" id="1_7xrbr"]
+[ext_resource type="AudioStream" uid="uid://cy2ch4xgxkl77" path="res://assets-roguelike/sounds/heartbeat.ogg" id="2_p40cm"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_m4q2y"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_p40cm"]
 shader = ExtResource("1_3anxa")
 shader_parameter/color_peligro = Color(0.761, 0.416, 0.416, 1)
 shader_parameter/radio_centro_libre = 0.34
@@ -14,15 +16,25 @@ shader_parameter/fuerza_blur = 0.0
 process_mode = 3
 layer = 10
 
-[node name="CriticalHealthFX" type="CanvasLayer" parent="." unique_id=1952570022]
+[node name="CriticalHealthFX" type="CanvasLayer" parent="." unique_id=1952570022 node_paths=PackedStringArray("capa_shader", "latido_player")]
 process_mode = 3
 layer = 5
+script = ExtResource("1_7xrbr")
+capa_shader = NodePath("ShaderVignetteBlur")
+latido_player = NodePath("LatidoPlayer")
 
 [node name="ShaderVignetteBlur" type="ColorRect" parent="CriticalHealthFX" unique_id=1203643335]
-material = SubResource("ShaderMaterial_m4q2y")
+visible = false
+material = SubResource("ShaderMaterial_p40cm")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="LatidoPlayer" type="AudioStreamPlayer" parent="CriticalHealthFX" unique_id=77641321]
+process_mode = 3
+stream = ExtResource("2_p40cm")
+volume_db = 3.0
+bus = &"EfectosSonido"

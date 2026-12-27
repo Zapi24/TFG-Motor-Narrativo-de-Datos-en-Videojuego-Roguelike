@@ -343,7 +343,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	# event.is_echo() evita que al dejar pulsado Escape entre y salga de pausa en buclee
 	if event.is_action_pressed(&"pausa") and not event.is_echo():
-		if (estado_actual == Estado.JUGANDO or estado_actual == Estado.PAUSA) and not secuencia_victoria_en_curso and not secuencia_final_en_curso:
+		if (estado_actual == Estado.JUGANDO or estado_actual == Estado.PAUSA) and not secuencia_victoria_en_curso:
 			alternar_pausa()
 			# Marca el Escape como "ya usado" para que ningún nodo inferior vuelva a reaccionar a él
 			get_viewport().set_input_as_handled()

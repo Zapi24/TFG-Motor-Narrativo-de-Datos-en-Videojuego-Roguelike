@@ -6,7 +6,7 @@
 
 [node name="LevelUpMenu" type="CanvasLayer" unique_id=572670789]
 process_mode = 3
-layer = 10
+layer = 20
 visible = false
 script = ExtResource("1_3eykt")
 escena_carta = ExtResource("2_42sl8")

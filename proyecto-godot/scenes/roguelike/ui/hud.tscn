@@ -5,6 +5,8 @@
 [ext_resource type="AudioStream" uid="uid://cy2ch4xgxkl77" path="res://assets-roguelike/sounds/heartbeat.ogg" id="2_p40cm"]
 [ext_resource type="Theme" uid="uid://bqqfauq1uxtif" path="res://assets-roguelike/ui/roguelike_theme.tres" id="4_cwdov"]
 [ext_resource type="PackedScene" uid="uid://dexuapf1nffqf" path="res://scenes/roguelike/ui/equipment_slot.tscn" id="5_tup35"]
+[ext_resource type="AudioStream" uid="uid://27udqq3ovmht" path="res://assets-roguelike/sounds/clock-tick.ogg" id="6_27l6f"]
+[ext_resource type="AudioStream" uid="uid://p8kpttoymgk0" path="res://assets-roguelike/sounds/clock-alarm.ogg" id="7_7aqir"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_p40cm"]
 shader = ExtResource("1_3anxa")
@@ -299,3 +301,13 @@ theme_override_font_sizes/font_size = 22
 text = "05:00"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="TickRelojPlayer" type="AudioStreamPlayer" parent="SecuenciaFinalLayer" unique_id=232207935]
+process_mode = 3
+stream = ExtResource("6_27l6f")
+bus = &"EfectosSonido"
+
+[node name="DespertadorPlayer" type="AudioStreamPlayer" parent="SecuenciaFinalLayer" unique_id=664374740]
+process_mode = 3
+stream = ExtResource("7_7aqir")
+bus = &"EfectosSonido"

@@ -7,6 +7,7 @@
 [ext_resource type="Resource" uid="uid://dhdq6vimh6w4c" path="res://data/roguelike/weapons/mensajes_sin_enviar.tres" id="5_wmkdu"]
 [ext_resource type="Script" uid="uid://cxfklbyx8yfcn" path="res://scripts/roguelike/player/pickup_collector.gd" id="6_fr7dj"]
 [ext_resource type="AudioStream" uid="uid://ccy1obhfmg25s" path="res://assets-roguelike/sounds/pop.ogg" id="7_k88bs"]
+[ext_resource type="Script" uid="uid://dfnvhr534nk6b" path="res://scripts/roguelike/ui/player_health_bar.gd" id="8_k88bs"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_7a4u2"]
 radius = 30.0
@@ -67,3 +68,11 @@ sonido_recogida = ExtResource("7_k88bs")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PickupArea" unique_id=1266930044]
 position = Vector2(0, 16)
 shape = SubResource("CircleShape2D_a0x7h")
+
+[node name="PlayerHealthBar" type="Control" parent="." unique_id=2052104159 node_paths=PackedStringArray("player_stats")]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("8_k88bs")
+player_stats = NodePath("../PlayerStats")

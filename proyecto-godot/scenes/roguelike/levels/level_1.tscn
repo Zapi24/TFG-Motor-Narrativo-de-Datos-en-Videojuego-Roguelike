@@ -211,6 +211,5 @@ level_up_manager = NodePath("../LevelUpManager")
 musica_partida = ExtResource("32_o6rfa")
 musica_level_up = ExtResource("6_w7x05")
 sonido_final = ExtResource("34_qd0ld")
-volumen_musica_db = -5.0
 
 [editable path="Entities/Player"]

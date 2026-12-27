@@ -16,6 +16,8 @@ signal estado_cambiado(estado_antiguo: Estado, estado_nuevo: Estado)
 signal tiempo_actualizado(tiempo_restante: float) # Se ejecuta cada segundo para que el hud se vaya actualizando
 signal tiempo_agotado()
 signal secuencia_victoria_iniciada() # Se inicia la secuencia que da pie a la victoria
+signal secuencia_final_iniciada() # Se inicia la secuencia de los ultimos 3 segundos
+signal secuencia_final_terminada() # El reloj ha vuelto al HUD y se reanuda el combate
 
 # Referencias externas a otras clases (nodos)
 @export_group("Referencias")
@@ -25,6 +27,7 @@ signal secuencia_victoria_iniciada() # Se inicia la secuencia que da pie a la vi
 
 @export_group("Reloj")
 @export var duracion_partida: float = 600.0 # La partida durará 10 minutos (600 segundos)
+@export_range(1.0, 10.0, 0.5) var umbral_secuencia_final: float = 3.0
 
 const BUS_MUSICA: StringName = &"MusicaFondo" # EL nombre del bus de la musica de fondo
 const BUS_SFX: StringName = &"EfectosSonido" # El nombre del bus de los efectos de sonido
@@ -36,6 +39,7 @@ const VOLUMEN_SILENCIO_DB: float = -45.0  # Decibelios para mutear
 @export var musica_partida: AudioStream 
 @export var musica_level_up: AudioStream
 @export var sonido_final: AudioStream # Sonido estruendoso al frenar en Derrota/Victoria
+@export_range(-30.0, 0.0, 0.5) var atenuacion_secuencia_final_db: float = -10.0 # Para que el despertador corte limpio
 
 @export_range(-40.0, 6.0, 0.5) var volumen_musica_db: float = -6.0
 @export_range(-24.0, 0.0, 0.5) var atenuacion_pausa_db: float = -8.0
@@ -50,6 +54,7 @@ var estado_actual: Estado = Estado.JUGANDO
 var tiempo_restante: float = 0.0 # Calcula la cuenta atrás del HUD (10:00 -> 00:00) solo baja mientras el estado sea JUGANDO
 var tiempo_supervivencia: float = 0.0 # Es el tiempo real que lleva jugando (puede ser mayor a 10 minutos)
 var tiempo_finalizado: bool = false # Para avisar que hemos pasado los 10 minutos
+var secuencia_final_en_curso: bool = false # Congela el gameplay en 00:03 -> 00:00
 var secuencia_victoria_en_curso: bool = false # Es un estado puente entre el juego y la Victoria donde se realiza una animación
 
 
@@ -89,7 +94,7 @@ func _ready() -> void:
 # Se encarga de gestionar los tiempos del reloj
 func _process(delta: float) -> void: 
 	# No contamos el tiempo si no estamos jugando
-	if estado_actual != Estado.JUGANDO or secuencia_victoria_en_curso or _cambiando_escena:
+	if estado_actual != Estado.JUGANDO or secuencia_victoria_en_curso or _cambiando_escena or secuencia_final_en_curso:
 		return 
 		
 	# Hay instantes en los que delta al minimizar o mover la ventana el SO nos da un valor mayor, lo acotamos nosotros
@@ -107,33 +112,68 @@ func _process(delta: float) -> void:
 	if tiempo_restante < 0.0:
 		tiempo_restante = 0.0
 		
+	# Cuando nos queden los ultimos 3 segundos cedemos el control a la secuencia final del reloj
+	if tiempo_restante <= umbral_secuencia_final:
+		_iniciar_secuencia_final()
+		return
+		
 	# Avisamos al HUD cuando cambia el segundo entero (no lo avisamos en cada frame)
 	var segundo_actual: int = ceili(tiempo_restante)
 	if segundo_actual != _ultimo_segundo_emitido: # Cuando baje uno segundo_actual serán distintos
 		_ultimo_segundo_emitido = segundo_actual
 		tiempo_actualizado.emit(tiempo_restante)
 	
-	# Se ejecuta una vez cuando el tiempo llega a 0
-	if tiempo_restante <= 0.0:
-		tiempo_finalizado = true
-		
-		if _ultimo_segundo_emitido != 0: 
-			_ultimo_segundo_emitido = 0
-			tiempo_actualizado.emit(0.0)
-		_on_tiempo_agotado()
 
-
-# Función privada que se llama desde _process cuando la cuenta atras llegue a 00:00
-func _on_tiempo_agotado() -> void:
-	if estado_actual != Estado.JUGANDO or secuencia_victoria_en_curso:
+# Función privada que se llama desde _process cuando la cuenta atras llegue a 00:03 para iniciar la secuencia final
+func _iniciar_secuencia_final() -> void:
+	if secuencia_final_en_curso or tiempo_finalizado or secuencia_victoria_en_curso or _cambiando_escena:
+		return
+	
+	# El estado debe ser el de jugando (por si se encuentra en otro menú)
+	if estado_actual != Estado.JUGANDO:
 		return
 		
+	secuencia_final_en_curso = true # Inciamos el bloqueo de la secuencia final
+	get_tree().paused = true
+	_atenuar_musica_activa(atenuacion_secuencia_final_db)
+	secuencia_final_iniciada.emit() # Emitimos la secuencia final 
+
+# Función que llama el HUD cuando el contador llega visualmente a 00:00
+func confirmar_tiempo_agotado() -> void:
+	if tiempo_finalizado or _cambiando_escena or secuencia_victoria_en_curso:
+		return
 		
-	tiempo_agotado.emit() # Avisamos que nos hemos quedado sin tiempo
+	if estado_actual == Estado.DERROTA or estado_actual == Estado.VICTORIA:
+		return
+		
+	tiempo_restante = 0.0
+	tiempo_finalizado = true
+	_ultimo_segundo_emitido = 0
 	
-	# Gestiones para la musica:
+	tiempo_actualizado.emit(0.0)
+	tiempo_agotado.emit()
+	
 	acelerar_musica_boss()
 	
+
+# Función que llama el hud cuando el reloj vuelve visualmente al hud
+func finalizar_secuencia_final() -> void:
+	if not secuencia_final_en_curso:
+		return
+		
+	if _cambiando_escena or secuencia_victoria_en_curso or estado_actual != Estado.JUGANDO:
+		secuencia_final_en_curso = false
+		return
+
+	if not tiempo_finalizado:
+		confirmar_tiempo_agotado()
+
+	# Volvemos a los valores iniciales
+	secuencia_final_en_curso = false
+	get_tree().paused = false
+	_atenuar_musica_activa(0.0)
+	secuencia_final_terminada.emit()
+
 # Función privada que comprueba si el jugador murió en el mismo frame antes de que nos llegue la señal ha_muerto
 func _jugador_esta_muerto() -> bool:
 	if player_stats != null and "esta_muerto" in player_stats:
@@ -153,7 +193,7 @@ func _cambiar_estado(nuevo_estado: Estado, pausar_arbol: bool) -> void:
 
 # Se llama desde LevelUpManager cuando el jugador sube de nivel, devuelve true si tiene permiso para abrir el menú y false si debe ignorarl
 func solicitar_level_up() -> bool:
-	if _cambiando_escena or secuencia_victoria_en_curso or _jugador_esta_muerto():
+	if _cambiando_escena or secuencia_victoria_en_curso or _jugador_esta_muerto() or secuencia_final_en_curso:
 		return false
 		
 	# Si ya está en LEVEL_UP (hemos recogido un orbe grande y subido de nivel varios niveles), devolvemos true
@@ -176,7 +216,7 @@ func finalizar_level_up() -> void:
 	if estado_actual != Estado.LEVEL_UP:
 		return
 		
-	if _jugador_esta_muerto() or secuencia_victoria_en_curso:
+	if _jugador_esta_muerto() or secuencia_victoria_en_curso or secuencia_final_en_curso:
 		return
 		
 	_cambiar_estado(Estado.JUGANDO, false) # Volvemos a la pantalla de jugando
@@ -186,7 +226,7 @@ func finalizar_level_up() -> void:
 
 # Función que pide para abrir el menú de pausa mientras estamos jugando
 func pausar() -> bool:
-	if _cambiando_escena or secuencia_victoria_en_curso:
+	if _cambiando_escena or secuencia_victoria_en_curso or secuencia_final_en_curso:
 		return false
 	if estado_actual != Estado.JUGANDO:
 		return false
@@ -303,7 +343,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	# event.is_echo() evita que al dejar pulsado Escape entre y salga de pausa en buclee
 	if event.is_action_pressed(&"pausa") and not event.is_echo():
-		if (estado_actual == Estado.JUGANDO or estado_actual == Estado.PAUSA) and not secuencia_victoria_en_curso:
+		if (estado_actual == Estado.JUGANDO or estado_actual == Estado.PAUSA) and not secuencia_victoria_en_curso and not secuencia_final_en_curso:
 			alternar_pausa()
 			# Marca el Escape como "ya usado" para que ningún nodo inferior vuelva a reaccionar a él
 			get_viewport().set_input_as_handled()
@@ -391,7 +431,7 @@ func _crear_reproductor(nombre: String, bus: StringName) -> AudioStreamPlayer:
 
 # Para arrancar o reanudar la cancion de fondo en el juego principal
 func reproducir_musica_partida() -> void:
-	if estado_actual != Estado.JUGANDO or secuencia_victoria_en_curso:
+	if estado_actual != Estado.JUGANDO or secuencia_victoria_en_curso or secuencia_final_en_curso:
 		return
 	if musica_partida == null or _reproductor_a == null:
 		return

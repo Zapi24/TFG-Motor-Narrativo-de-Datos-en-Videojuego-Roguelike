@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://c06qtclx3gw11" path="res://scripts/roguelike/ui/critical_health_fx.gd" id="1_7xrbr"]
 [ext_resource type="AudioStream" uid="uid://cy2ch4xgxkl77" path="res://assets-roguelike/sounds/heartbeat.ogg" id="2_p40cm"]
 [ext_resource type="Theme" uid="uid://bqqfauq1uxtif" path="res://assets-roguelike/ui/roguelike_theme.tres" id="4_cwdov"]
+[ext_resource type="PackedScene" uid="uid://dexuapf1nffqf" path="res://scenes/roguelike/ui/equipment_slot.tscn" id="5_tup35"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_p40cm"]
 shader = ExtResource("1_3anxa")
@@ -45,6 +46,10 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 13.0
+offset_top = 4.0
+offset_right = 13.0
+offset_bottom = 4.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -59,17 +64,20 @@ offset_top = 20.0
 offset_right = 400.0
 offset_bottom = 120.0
 grow_horizontal = 2
+mouse_filter = 2
 
 [node name="BloqueAutoestima" type="Control" parent="Raiz/ZonaSuperior" unique_id=236377656]
 anchors_preset = 0
 offset_right = 800.0
 offset_bottom = 45.0
+mouse_filter = 2
 
 [node name="BarraAutoestima" type="Control" parent="Raiz/ZonaSuperior/BloqueAutoestima" unique_id=426487633]
 anchors_preset = 0
 offset_top = 25.0
 offset_right = 800.0
 offset_bottom = 39.0
+mouse_filter = 2
 
 [node name="SombraExp" type="Polygon2D" parent="Raiz/ZonaSuperior/BloqueAutoestima/BarraAutoestima" unique_id=1711788767]
 position = Vector2(4, 4)
@@ -84,6 +92,7 @@ polygon = PackedVector2Array(16, 0, 800, 0, 800, 14, 0, 14)
 [node name="RellenoAutoestima" type="ColorRect" parent="Raiz/ZonaSuperior/BloqueAutoestima/BarraAutoestima/FondoExp" unique_id=623421871]
 offset_right = 350.0
 offset_bottom = 14.0
+mouse_filter = 2
 color = Color(0.65882355, 0.5411765, 0.79607844, 1)
 
 [node name="MarcasEscala" type="Node2D" parent="Raiz/ZonaSuperior/BloqueAutoestima/BarraAutoestima/FondoExp" unique_id=1041180738]
@@ -104,6 +113,142 @@ width = 3.0
 default_color = Color(0.9019608, 0.9137255, 0.9372549, 0.18039216)
 
 [node name="BordeExp" type="Line2D" parent="Raiz/ZonaSuperior/BloqueAutoestima/BarraAutoestima" unique_id=524773852]
+points = PackedVector2Array(16, 0, 800, 0, 800, 14, 0, 14)
 closed = true
 width = 2.0
 default_color = Color(0.65882355, 0.5411765, 0.79607844, 0.5686275)
+
+[node name="LineaAcento" type="ColorRect" parent="Raiz/ZonaSuperior/BloqueAutoestima/BarraAutoestima" unique_id=725308161]
+layout_mode = 0
+offset_left = -6.0
+offset_top = 17.0
+offset_right = 261.0
+offset_bottom = 19.0
+mouse_filter = 2
+color = Color(0.9019608, 0.9137255, 0.9372549, 0.7529412)
+
+[node name="SolapaNivel" type="Control" parent="Raiz/ZonaSuperior/BloqueAutoestima" unique_id=1983369419]
+anchors_preset = 0
+offset_left = 32.0
+offset_right = 192.0
+offset_bottom = 30.0
+mouse_filter = 2
+
+[node name="SombraSolapa" type="Polygon2D" parent="Raiz/ZonaSuperior/BloqueAutoestima/SolapaNivel" unique_id=981251836]
+position = Vector2(3, 3)
+color = Color(0.019607844, 0.011764706, 0.03137255, 0.9019608)
+polygon = PackedVector2Array(16, 0, 160, 0, 144, 30, 0, 30)
+
+[node name="FondoSolapa" type="Polygon2D" parent="Raiz/ZonaSuperior/BloqueAutoestima/SolapaNivel" unique_id=397969505]
+color = Color(0.9019608, 0.9137255, 0.9372549, 1)
+polygon = PackedVector2Array(16, 0, 160, 0, 144, 30, 0, 30)
+
+[node name="BordeSolapa" type="Line2D" parent="Raiz/ZonaSuperior/BloqueAutoestima/SolapaNivel" unique_id=1236157077]
+points = PackedVector2Array(16, 0, 160, 0, 144, 30, 0, 30)
+closed = true
+width = 2.0
+default_color = Color(0.08627451, 0.07450981, 0.12156863, 1)
+
+[node name="NivelLabel" type="Label" parent="Raiz/ZonaSuperior/BloqueAutoestima/SolapaNivel" unique_id=451889892]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.047058824, 0.039215688, 0.07058824, 1)
+theme_override_font_sizes/font_size = 21
+text = "NV. 01"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AnclaReloj" type="Control" parent="Raiz/ZonaSuperior" unique_id=685745932]
+anchors_preset = 0
+offset_left = 343.0
+offset_top = 52.0
+offset_right = 457.0
+offset_bottom = 90.0
+mouse_filter = 2
+
+[node name="ZonaEquipo" type="Control" parent="Raiz" unique_id=1247624380]
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = -138.0
+offset_right = 262.0
+offset_bottom = -22.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="MallaGeometrica" type="Control" parent="Raiz/ZonaEquipo" unique_id=517576904]
+modulate = Color(1, 1, 1, 0.85490197)
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -35.0
+offset_top = -116.0
+offset_right = 139.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Faceta1" type="Polygon2D" parent="Raiz/ZonaEquipo/MallaGeometrica" unique_id=1611186489]
+color = Color(0.0627451, 0.047058824, 0.12156863, 0.3529412)
+polygon = PackedVector2Array(0, 250, 280, 250, 0, 60)
+
+[node name="Faceta2" type="Polygon2D" parent="Raiz/ZonaEquipo/MallaGeometrica" unique_id=532441667]
+color = Color(0.16470589, 0.11372549, 0.23921569, 0.2509804)
+polygon = PackedVector2Array(0, 250, 414, 250, 180, 110)
+
+[node name="Faceta3" type="Polygon2D" parent="Raiz/ZonaEquipo/MallaGeometrica" unique_id=56015107]
+color = Color(0.0627451, 0.047058824, 0.12156863, 0.3529412)
+
+[node name="Linea1" type="Line2D" parent="Raiz/ZonaEquipo/MallaGeometrica" unique_id=1474470541]
+points = PackedVector2Array(0, 60, 280, 250)
+width = 2.0
+default_color = Color(0.6117647, 0.5019608, 0.72156864, 0.28235295)
+
+[node name="Linea2" type="Line2D" parent="Raiz/ZonaEquipo/MallaGeometrica" unique_id=1832337109]
+points = PackedVector2Array(180, 110, 414, 250)
+width = 2.0
+default_color = Color(0.6117647, 0.5019608, 0.72156864, 0.28235295)
+
+[node name="FilasSlots" type="VBoxContainer" parent="Raiz/ZonaEquipo" unique_id=521773954]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="FilasArmas" type="HBoxContainer" parent="Raiz/ZonaEquipo/FilasSlots" unique_id=1247603308]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="SlotArma1" parent="Raiz/ZonaEquipo/FilasSlots/FilasArmas" unique_id=1995633102 instance=ExtResource("5_tup35")]
+layout_mode = 2
+
+[node name="SlotArma2" parent="Raiz/ZonaEquipo/FilasSlots/FilasArmas" unique_id=1522868513 instance=ExtResource("5_tup35")]
+layout_mode = 2
+
+[node name="FilasAmuletos" type="HBoxContainer" parent="Raiz/ZonaEquipo/FilasSlots" unique_id=443366265]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="SlotAmuleto1" parent="Raiz/ZonaEquipo/FilasSlots/FilasAmuletos" unique_id=1931807688 instance=ExtResource("5_tup35")]
+layout_mode = 2
+
+[node name="SlotAmuleto2" parent="Raiz/ZonaEquipo/FilasSlots/FilasAmuletos" unique_id=1930902299 instance=ExtResource("5_tup35")]
+layout_mode = 2
+
+[node name="SlotAmuleto3" parent="Raiz/ZonaEquipo/FilasSlots/FilasAmuletos" unique_id=1835279330 instance=ExtResource("5_tup35")]
+layout_mode = 2
+
+[node name="SlotAmuleto4" parent="Raiz/ZonaEquipo/FilasSlots/FilasAmuletos" unique_id=699357158 instance=ExtResource("5_tup35")]
+layout_mode = 2

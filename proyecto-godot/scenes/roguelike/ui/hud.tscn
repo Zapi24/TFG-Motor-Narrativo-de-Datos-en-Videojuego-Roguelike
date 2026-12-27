@@ -3,6 +3,7 @@
 [ext_resource type="Shader" uid="uid://cs6mqf3qduuy5" path="res://assets-roguelike/ui/critical_vignette_blur.gdshader" id="1_3anxa"]
 [ext_resource type="Script" uid="uid://c06qtclx3gw11" path="res://scripts/roguelike/ui/critical_health_fx.gd" id="1_7xrbr"]
 [ext_resource type="AudioStream" uid="uid://cy2ch4xgxkl77" path="res://assets-roguelike/sounds/heartbeat.ogg" id="2_p40cm"]
+[ext_resource type="Theme" uid="uid://bqqfauq1uxtif" path="res://assets-roguelike/ui/roguelike_theme.tres" id="4_cwdov"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_p40cm"]
 shader = ExtResource("1_3anxa")
@@ -38,3 +39,71 @@ process_mode = 3
 stream = ExtResource("2_p40cm")
 volume_db = 3.0
 bus = &"EfectosSonido"
+
+[node name="Raiz" type="Control" parent="." unique_id=617997202]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("4_cwdov")
+
+[node name="ZonaSuperior" type="Control" parent="Raiz" unique_id=671794325]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -400.0
+offset_top = 20.0
+offset_right = 400.0
+offset_bottom = 120.0
+grow_horizontal = 2
+
+[node name="BloqueAutoestima" type="Control" parent="Raiz/ZonaSuperior" unique_id=236377656]
+anchors_preset = 0
+offset_right = 800.0
+offset_bottom = 45.0
+
+[node name="BarraAutoestima" type="Control" parent="Raiz/ZonaSuperior/BloqueAutoestima" unique_id=426487633]
+anchors_preset = 0
+offset_top = 25.0
+offset_right = 800.0
+offset_bottom = 39.0
+
+[node name="SombraExp" type="Polygon2D" parent="Raiz/ZonaSuperior/BloqueAutoestima/BarraAutoestima" unique_id=1711788767]
+position = Vector2(4, 4)
+color = Color(0.019607844, 0.011764706, 0.03137255, 0.9019608)
+polygon = PackedVector2Array(16, 0, 800, 0, 800, 14, 0, 14)
+
+[node name="FondoExp" type="Polygon2D" parent="Raiz/ZonaSuperior/BloqueAutoestima/BarraAutoestima" unique_id=1803993852]
+clip_children = 2
+color = Color(0.047058824, 0.039215688, 0.07058824, 0.9019608)
+polygon = PackedVector2Array(16, 0, 800, 0, 800, 14, 0, 14)
+
+[node name="RellenoAutoestima" type="ColorRect" parent="Raiz/ZonaSuperior/BloqueAutoestima/BarraAutoestima/FondoExp" unique_id=623421871]
+offset_right = 350.0
+offset_bottom = 14.0
+color = Color(0.65882355, 0.5411765, 0.79607844, 1)
+
+[node name="MarcasEscala" type="Node2D" parent="Raiz/ZonaSuperior/BloqueAutoestima/BarraAutoestima/FondoExp" unique_id=1041180738]
+
+[node name="Line2D" type="Line2D" parent="Raiz/ZonaSuperior/BloqueAutoestima/BarraAutoestima/FondoExp/MarcasEscala" unique_id=1242931719]
+points = PackedVector2Array(208, 0, 192, 14)
+width = 3.0
+default_color = Color(0.9019608, 0.9137255, 0.9372549, 0.18039216)
+
+[node name="Line2D2" type="Line2D" parent="Raiz/ZonaSuperior/BloqueAutoestima/BarraAutoestima/FondoExp/MarcasEscala" unique_id=1323628065]
+points = PackedVector2Array(408, 0, 392, 14)
+width = 3.0
+default_color = Color(0.9019608, 0.9137255, 0.9372549, 0.18039216)
+
+[node name="Line2D3" type="Line2D" parent="Raiz/ZonaSuperior/BloqueAutoestima/BarraAutoestima/FondoExp/MarcasEscala" unique_id=1833004507]
+points = PackedVector2Array(608, 0, 592, 14)
+width = 3.0
+default_color = Color(0.9019608, 0.9137255, 0.9372549, 0.18039216)
+
+[node name="BordeExp" type="Line2D" parent="Raiz/ZonaSuperior/BloqueAutoestima/BarraAutoestima" unique_id=524773852]
+closed = true
+width = 2.0
+default_color = Color(0.65882355, 0.5411765, 0.79607844, 0.5686275)
